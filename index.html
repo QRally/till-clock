@@ -64,7 +64,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    body::selection {
+    ::selection {
       background: #dc2626;
       color: #ffffff;
     }
@@ -1535,7 +1535,9 @@
           try {
             const parsed = JSON.parse(savedSlips);
             if (Array.isArray(parsed)) {
-              state.slips = parsed.filter((s) => s && typeof s.number === 'number' && typeof s.time === 'string');
+              state.slips = parsed.filter(
+                (s) => s && Number.isFinite(s.number) && s.number > 0 && typeof s.time === 'string'
+              );
             }
           } catch (e) {}
         }
@@ -1625,11 +1627,13 @@
       let slipsSaveTimer = null;
       function saveSlipsToStorage(immediate = false) {
         clearTimeout(slipsSaveTimer);
+        slipsSaveTimer = null;
         if (immediate) {
           safeStorageSet(STORAGE_KEYS.SLIPS, JSON.stringify(state.slips));
           return;
         }
         slipsSaveTimer = setTimeout(() => {
+          slipsSaveTimer = null;
           safeStorageSet(STORAGE_KEYS.SLIPS, JSON.stringify(state.slips));
         }, 180);
       }
@@ -1756,13 +1760,29 @@
         let repeatInterval = null;
         let holdStartTime = 0;
         let activePointerId = null;
+        let suppressNextClick = false;
+        let suppressClearTimer = null;
+        let keyPressed = false;
+
+        const armClickSuppression = () => {
+          suppressNextClick = true;
+          clearTimeout(suppressClearTimer);
+        };
+
+        const disarmClickSuppressionSoon = () => {
+          clearTimeout(suppressClearTimer);
+          suppressClearTimer = setTimeout(() => {
+            suppressNextClick = false;
+          }, 90);
+        };
 
         const stopHold = () => {
-          if (holdTimeout === null && repeatInterval === null && activePointerId === null) return;
+          if (holdTimeout === null && repeatInterval === null && activePointerId === null && !keyPressed) return;
           clearTimeout(holdTimeout);
           clearInterval(repeatInterval);
           holdTimeout = null;
           repeatInterval = null;
+          keyPressed = false;
           if (activePointerId !== null) {
             try { buttonEl.releasePointerCapture(activePointerId); } catch (e) {}
             activePointerId = null;
@@ -1770,16 +1790,15 @@
           buttonEl.classList.remove('is-pressed');
           el.holdIndicator.classList.remove('is-visible');
           safeStorageSet(STORAGE_KEYS.OFFSET, String(state.offsetMs));
+          disarmClickSuppressionSoon();
         };
 
         const startPress = (e) => {
-          if (state.syncLocked) {
-            showToast('Sync is locked — tap Sync Locked to adjust');
-            return;
-          }
+          if (state.syncLocked) return;
           if (e.button !== undefined && e.button !== 0) return;
           e.preventDefault();
           stopHold();
+          armClickSuppression();
 
           activePointerId = e.pointerId ?? null;
           if (activePointerId !== null) {
@@ -1792,6 +1811,7 @@
 
           holdTimeout = setTimeout(() => {
             if (state.syncLocked) return;
+            el.holdIndicator.textContent = `HOLDING: ${direction > 0 ? '+' : '−'}1S RAPID SYNC`;
             el.holdIndicator.classList.add('is-visible');
 
             repeatInterval = setInterval(() => {
@@ -1811,6 +1831,32 @@
         buttonEl.addEventListener('pointerup', stopHold);
         buttonEl.addEventListener('pointercancel', stopHold);
         buttonEl.addEventListener('lostpointercapture', stopHold);
+
+        buttonEl.addEventListener('keydown', (e) => {
+          if (state.syncLocked) return;
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          armClickSuppression();
+          keyPressed = true;
+          buttonEl.classList.add('is-pressed');
+          adjustOffset(direction * 1000, false);
+        });
+
+        buttonEl.addEventListener('keyup', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          stopHold();
+        });
+
+        buttonEl.addEventListener('click', () => {
+          if (suppressNextClick) {
+            clearTimeout(suppressClearTimer);
+            suppressNextClick = false;
+            return;
+          }
+          if (state.syncLocked) return;
+          adjustOffset(direction * 1000, true);
+        });
+
         window.addEventListener('blur', stopHold);
       }
 
@@ -2044,8 +2090,11 @@
       }
 
       setInterval(() => {
-        if (state.gps.status === 'locked' && state.gps.lastFixAt && Date.now() - state.gps.lastFixAt > GPS_STALE_MS) {
+        if (!state.gps.lastFixAt) return;
+        if (state.gps.status === 'locked' && Date.now() - state.gps.lastFixAt > GPS_STALE_MS) {
           state.gps.status = 'stale';
+          updateGpsUI();
+        } else if (state.gps.status === 'stale') {
           updateGpsUI();
         }
       }, 10000);
@@ -2139,11 +2188,11 @@
           const draw = (u & 1) === 1 || (u & 6) === 0;
           const width = (u & 12) === 8 ? 5 : 3;
           const gap = 4 - (width === 5 ? 1 : 0);
+          if (x + width > totalUnits * 2) break;
           if (draw) {
             pathD += `M${x} 0h${width}v32h-${width}z`;
           }
           x += width + gap;
-          if (x >= totalUnits * 2) break;
         }
         el.rcptBarcodePath.setAttribute('d', pathD);
       }
@@ -2162,9 +2211,8 @@
 
         if (animate) {
           el.activeReceipt.classList.remove('animate-feed');
-          requestAnimationFrame(() => {
-            el.activeReceipt.classList.add('animate-feed');
-          });
+          void el.activeReceipt.offsetWidth;
+          el.activeReceipt.classList.add('animate-feed');
         }
 
         const displayCar = slip.carNo || slip.stage || 'CAR --';
