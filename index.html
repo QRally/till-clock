@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rally Master Clock & Thermal Receipt Printer</title>
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Share Tech Mono / JetBrains Mono for authentic LED & thermal receipt typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cockpit: #09090b;
+      --panel-bg: #121216;
+      --panel-border: #24242c;
+      --led-red: #ff1e1e;
+      --led-red-dim: rgba(255, 30, 30, 0.14);
+      --led-glow: 0 0 14px rgba(255, 30, 30, 0.72), 0 0 34px rgba(255, 30, 30, 0.35);
+      --paper-bg: #f7f7f2;
+      --paper-ink: #161618;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      background-color: var(--bg-cockpit);
+      color: #e4e4e7;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* LED Clock Typography */
+    .led-display {
+      font-family: 'Share Tech Mono', 'JetBrains Mono', monospace;
+      color: var(--led-red);
+      text-shadow: var(--led-glow);
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .led-bezel {
+      background: radial-gradient(circle at 50% 45%, #190707 0%, #070709 85%);
+      border: 2px solid #2a1212;
+      box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 30, 30, 0.08);
+    }
+
+    /* Tactile Motorsport Buttons */
+    .btn-sync {
+      background: linear-gradient(180deg, #24242b 0%, #16161b 100%);
+      border: 1px solid #363640;
+      box-shadow: 0 4px 0 #0c0c0f, 0 6px 14px rgba(0, 0, 0, 0.6);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-sync:active, .btn-sync.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0c0c0f, 0 2px 6px rgba(0, 0, 0, 0.6);
+      border-color: var(--led-red);
+      color: #ffffff;
+    }
+
+    /* Giant Glove-Friendly Print Button */
+    .btn-print {
+      background: linear-gradient(180deg, #e11d1d 0%, #990f0f 100%);
+      border: 2px solid #ff4d4d;
+      box-shadow: 0 6px 0 #4d0606, 0 12px 28px rgba(225, 29, 29, 0.35);
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-print:active:not(:disabled), .btn-print.printing-active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #4d0606, 0 4px 12px rgba(225, 29, 29, 0.3);
+    }
+
+    .btn-print:disabled {
+      filter: grayscale(0.45) brightness(0.75);
+      cursor: not-allowed;
+    }
+
+    /* Thermal Printer Slot */
+    .printer-slot {
+      background: linear-gradient(180deg, #050507 0%, #18181d 100%);
+      border: 1px solid #2d2d36;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Realistic Till Receipt Paper with Serrated Edges */
+    .receipt-paper {
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 0),
+        linear-gradient(180deg, rgba(0,0,0,0.04) 0%, rgba(255,255,255,0) 8%, rgba(255,255,255,0) 92%, rgba(0,0,0,0.05) 100%);
+      background-size: 14px 14px, 100% 100%;
+      color: var(--paper-ink);
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      position: relative;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.75));
+      user-select: text;
+    }
+
+    /* Serrated zig-zag top and bottom edges */
+    .receipt-paper::before,
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+
+    .receipt-paper::before {
+      top: -10px;
+      background-image: linear-gradient(135deg, transparent 50%, var(--paper-bg) 50%),
+                        linear-gradient(225deg, transparent 50%, var(--paper-bg) 50%);
+      background-position: 0 0, 8px 0;
+    }
+
+    .receipt-paper::after {
+      bottom: -10px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--paper-bg) 50%),
+                        linear-gradient(315deg, transparent 50%, var(--paper-bg) 50%);
+      background-position: 0 0, 8px 0;
+    }
+
+    /* Slide-out print animation */
+    @keyframes feedReceipt {
+      0% {
+        opacity: 0.2;
+        transform: translateY(-38px) scaleY(0.92);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(3px) scaleY(1);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+    }
+
+    .animate-feed {
+      animation: feedReceipt 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .receipt-divider {
+      border-top: 1.5px dashed #52525b;
+    }
+
+    /* Custom subtle scrollbar for roll history */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101014;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e38;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-600 selection:text-white">
+
+  <!-- Main Cockpit Wrapper -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-4">
+
+    <!-- Top Telemetry & Status Bar -->
+    <header class="bg-[#121216] border border-[#24242c] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-red-600 shadow-[0_0_10px_#ff1e1e] animate-pulse"></div>
+        <h1 class="text-xs sm:text-sm font-extrabold tracking-widest uppercase text-zinc-200">
+          RALLY MASTER CLOCK <span class="text-red-500 font-mono">TC-01</span>
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- GPS Status Pill -->
+        <button id="btnGpsRetry" type="button" title="Tap to refresh GPS fix"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-mono font-semibold text-amber-400 hover:border-zinc-700 transition">
+          <span id="gpsDot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          <span id="gpsStatusText">ACQUIRING GPS...</span>
+        </button>
+
+        <!-- Wake Lock Pill -->
+        <button id="btnWakeLock" type="button" title="Toggle Screen Wake Lock"
+          class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-mono font-semibold text-zinc-300 hover:border-zinc-700 transition">
+          <span id="wakeDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+          <span id="wakeStatusText">WAKE LOCK: INIT</span>
+        </button>
+
+        <!-- Printer Sound Toggle -->
+        <button id="btnSoundToggle" type="button" title="Toggle Thermal Printer Sound"
+          class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-mono font-semibold text-emerald-400 hover:border-zinc-700 transition">
+          SFX: ON
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Responsive Layout (Cockpit Clock Left, Thermal Printer Right) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: Rally Clock, Sync Controls, GPS Telemetry & PRINT Trigger -->
+      <section class="lg:col-span-7 bg-[#121216] border border-[#24242c] rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-2xl">
+
+        <!-- Control / Stage Header Input & Offset Indicator -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex-1">
+            <label for="stageInput" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1">
+              Control / Stage Header (Printed on Slip)
+            </label>
+            <input id="stageInput" type="text" maxlength="28" value="TC 01 — STAGE START"
+              placeholder="e.g. TC 04 — SWEET LAMB"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 focus:outline-none rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono font-bold text-zinc-100 uppercase tracking-wider" />
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2 sm:pt-4">
+            <div class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-right">
+              <div class="text-[9px] uppercase tracking-wider text-zinc-500 font-bold">Sync Offset</div>
+              <div id="offsetReadout" class="text-xs font-mono font-bold text-red-400">+0.0 s</div>
+            </div>
+            <button id="btnResetOffset" type="button" title="Reset clock offset back to device/network time"
+              class="px-2.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold uppercase tracking-wider text-zinc-300 transition">
+              Zero Sync
+            </button>
+          </div>
+        </div>
+
+        <!-- Bright Red LED Clock Display -->
+        <div class="led-bezel rounded-2xl px-3 py-5 sm:py-7 flex flex-col items-center justify-center relative overflow-hidden">
+          <!-- Subtle top labels -->
+          <div class="w-full flex justify-between items-center px-2 mb-1 text-[10px] font-mono uppercase tracking-widest text-red-900/90">
+            <span>24H RALLY TIME</span>
+            <span id="dateReadout">27 NOV 2026</span>
+            <span>NEXT SLIP: <strong id="nextSlipBadge" class="text-red-500">#001</strong></span>
+          </div>
+
+          <!-- Primary Red Digits -->
+          <div class="flex items-baseline justify-center w-full">
+            <div id="clockMain" class="led-display text-[3.4rem] sm:text-[5rem] md:text-[5.5rem] leading-none font-bold select-none">
+              00:00:00
+            </div>
+            <div id="clockTenths" class="led-display text-2xl sm:text-4xl font-bold ml-1.5 opacity-90 select-none">
+              .0
+            </div>
+          </div>
+
+          <!-- Hold Speed Feedback Banner -->
+          <div id="holdIndicator" class="h-4 mt-1.5 text-[11px] font-mono uppercase tracking-widest text-red-400 opacity-0 transition-opacity">
+            HOLDING: RAPID SYNC ACTIVE
+          </div>
+        </div>
+
+        <!-- Synchronisation Buttons (-1s / +1s, Hold for Rapid Adjust) -->
+        <div class="grid grid-cols-2 gap-3">
+          <button id="btnMinus" type="button" aria-label="Subtract 1 second (hold for rapid adjust)"
+            class="btn-sync rounded-xl py-3.5 sm:py-4 px-4 flex flex-col items-center justify-center text-zinc-100 cursor-pointer">
+            <span class="text-2xl sm:text-3xl font-mono font-extrabold leading-none text-red-500">− 1s</span>
+            <span class="text-[10px] uppercase tracking-widest text-zinc-400 mt-1 font-semibold">Tap −1s • Hold Rapid</span>
+          </button>
+
+          <button id="btnPlus" type="button" aria-label="Add 1 second (hold for rapid adjust)"
+            class="btn-sync rounded-xl py-3.5 sm:py-4 px-4 flex flex-col items-center justify-center text-zinc-100 cursor-pointer">
+            <span class="text-2xl sm:text-3xl font-mono font-extrabold leading-none text-red-500">+ 1s</span>
+            <span class="text-[10px] uppercase tracking-widest text-zinc-400 mt-1 font-semibold">Tap +1s • Hold Rapid</span>
+          </button>
+        </div>
+
+        <!-- Live GPS Coordinates Strip -->
+        <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+          <div>
+            <div class="text-[9px] font-sans font-bold uppercase tracking-wider text-zinc-500">Latitude</div>
+            <div id="latReadout" class="text-zinc-200 font-bold mt-0.5">--.-----°</div>
+          </div>
+          <div>
+            <div class="text-[9px] font-sans font-bold uppercase tracking-wider text-zinc-500">Longitude</div>
+            <div id="lonReadout" class="text-zinc-200 font-bold mt-0.5">--.-----°</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 border-t sm:border-t-0 border-zinc-800/80 pt-1.5 sm:pt-0">
+            <div class="text-[9px] font-sans font-bold uppercase tracking-wider text-zinc-500">OS Grid / Acc</div>
+            <div id="gridReadout" class="text-zinc-300 font-bold mt-0.5">NO FIX</div>
+          </div>
+        </div>
+
+        <!-- LARGE PRINT BUTTON -->
+        <button id="btnPrint" type="button"
+          class="btn-print w-full rounded-2xl py-5 sm:py-6 px-6 flex flex-col items-center justify-center text-white cursor-pointer mt-1">
+          <div class="flex items-center gap-3">
+            <!-- Printer SVG Icon -->
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
+            </svg>
+            <span class="text-2xl sm:text-3xl font-extrabold tracking-wider uppercase">PRINT SLIP</span>
+          </div>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-red-100/90 mt-1">
+            Stamps Consecutive #<span id="btnPrintNum">001</span> • Time • GPS Fix
+          </span>
+        </button>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Coded Till-Receipt Feed & Paper Roll Log -->
+      <section class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Printer Feed Output Card -->
+        <div class="bg-[#121216] border border-[#24242c] rounded-2xl p-4 sm:p-5 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-zinc-300">Thermal Receipt Feed</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnCopyLatest" type="button" disabled
+                class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 border border-zinc-700 text-[11px] font-semibold text-zinc-200 transition">
+                Copy Text
+              </button>
+              <button id="btnExportCsv" type="button" disabled
+                class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 border border-zinc-700 text-[11px] font-semibold text-zinc-200 transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Dark Printer Paper Exit Slot -->
+          <div class="printer-slot w-full h-4 rounded-full mb-1 relative z-10"></div>
+
+          <!-- Receipt Container -->
+          <div id="receiptViewport" class="w-full px-2 sm:px-4 pt-2 pb-4 flex justify-center min-h-[290px] items-start">
+            <!-- Empty State Placeholder -->
+            <div id="emptyReceiptState" class="w-full max-w-[320px] border-2 border-dashed border-zinc-800 rounded-xl p-6 text-center my-4">
+              <div class="text-zinc-500 font-mono text-xs uppercase tracking-wider mb-1">Paper Roll Ready</div>
+              <p class="text-zinc-400 text-xs leading-relaxed">
+                Press the red <strong class="text-zinc-200">PRINT SLIP</strong> button to issue Slip <strong class="text-red-400 font-mono">#001</strong> with the locked rally time and GPS coordinates.
+              </p>
+            </div>
+
+            <!-- Active Printed Till Receipt -->
+            <article id="activeReceipt" class="hidden receipt-paper w-full max-w-[330px] px-5 py-5 text-xs leading-snug">
+              <!-- Top Header -->
+              <div class="text-center pb-2.5">
+                <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-600">OFFICIAL TIMING SLIP</div>
+                <div id="rcptStage" class="text-sm font-extrabold uppercase tracking-wide mt-0.5 text-zinc-900">
+                  TC 01 — STAGE START
+                </div>
+                <div id="rcptDate" class="text-[11px] text-zinc-600 mt-0.5">27 NOV 2026</div>
+              </div>
+
+              <div class="receipt-divider my-2"></div>
+
+              <!-- Consecutive Number & Locked Time -->
+              <div class="flex items-baseline justify-between my-2">
+                <span class="text-[11px] font-bold uppercase text-zinc-600">SLIP NO.</span>
+                <span id="rcptNumber" class="text-2xl font-extrabold tracking-tight text-zinc-950">#001</span>
+              </div>
+
+              <div class="bg-zinc-900/5 border border-zinc-900/15 rounded px-2.5 py-2 my-2 text-center">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-600">RECORDED RALLY TIME</div>
+                <div id="rcptTime" class="text-2xl sm:text-[1.65rem] font-extrabold tracking-wider text-zinc-950 mt-0.5">
+                  13:49:00.0
+                </div>
+                <div id="rcptOffsetNote" class="text-[10px] text-zinc-600 mt-0.5">SYNC OFFSET: +0.0s</div>
+              </div>
+
+              <div class="receipt-divider my-2.5"></div>
+
+              <!-- GPS Location Block -->
+              <div class="space-y-1 text-[11px]">
+                <div class="flex justify-between">
+                  <span class="font-bold text-zinc-600">GPS STATUS:</span>
+                  <span id="rcptGpsStatus" class="font-bold text-zinc-900">LOCKED (±5m)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="font-bold text-zinc-600">LATITUDE:</span>
+                  <span id="rcptLat" class="font-bold text-zinc-900">52.48624° N</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="font-bold text-zinc-600">LONGITUDE:</span>
+                  <span id="rcptLon" class="font-bold text-zinc-900">001.89040° W</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="font-bold text-zinc-600">OS GRID REF:</span>
+                  <span id="rcptGrid" class="font-bold text-zinc-900">SP 075 876</span>
+                </div>
+              </div>
+
+              <div class="receipt-divider my-2.5"></div>
+
+              <!-- Optional Car / Crew Write-in Line & Procedural Barcode -->
+              <div class="pt-0.5">
+                <div class="flex justify-between items-end text-[10px] text-zinc-600 mb-2">
+                  <span>CAR NO: ________</span>
+                  <span>MARSHAL: ______</span>
+                </div>
+                <div id="rcptBarcode" class="w-full h-8 flex items-stretch justify-between gap-[1.5px] opacity-85" aria-hidden="true"></div>
+                <div id="rcptSerial" class="text-center text-[9px] tracking-[0.22em] text-zinc-500 mt-1">
+                  TC01-001-134900
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Paper Roll History & Protected Reset -->
+        <div class="bg-[#121216] border border-[#24242c] rounded-2xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-widest text-zinc-300">
+              Printed Roll History (<span id="rollCount">0</span>)
+            </h2>
+            <button id="btnResetRoll" type="button"
+              class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-red-950/60 border border-zinc-800 hover:border-red-800 text-[11px] font-bold text-zinc-400 hover:text-red-300 transition">
+              Reset Roll (#001)
+            </button>
+          </div>
+
+          <div id="rollHistoryList" class="max-h-48 overflow-y-auto flex flex-col gap-1.5 pr-1">
+            <div class="text-xs text-zinc-500 italic py-2">No slips printed yet.</div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Non-blocking Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastMessage" class="bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs font-mono font-semibold px-4 py-2.5 rounded-full shadow-2xl">
+      Copied to clipboard
+    </div>
+  </div>
+
+  <script>
+    /**
+     * RALLY MASTER CLOCK & THERMAL RECEIPT PRINTER
+     * Self-contained application logic:
+     * - Drift-free clock with millisecond offset & accelerated hold sync
+     * - Geolocation watcher + UK OS National Grid conversion
+     * - Screen Wake Lock manager
+     * - Web Audio API synthesised thermal printer sound
+     * - Consecutive receipt generator & localStorage roll persistence
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & PERSISTENCE
+      // =========================================================================
+      const STORAGE_KEY_SLIPS = 'rally_clock_slips_v1';
+      const STORAGE_KEY_OFFSET = 'rally_clock_offset_ms_v1';
+      const STORAGE_KEY_STAGE = 'rally_clock_stage_v1';
+
+      const state = {
+        offsetMs: 0,
+        slips: [],
+        soundEnabled: true,
+        isPrintingCooldown: false,
+        wakeLock: null,
+        gps: {
+          status: 'acquiring', // 'acquiring' | 'locked' | 'cached' | 'unavailable'
+          lat: null,
+          lon: null,
+          accuracy: null,
+          timestamp: null,
+          watchId: null
+        }
+      };
+
+      // Load saved state safely
+      try {
+        const savedSlips = localStorage.getItem(STORAGE_KEY_SLIPS);
+        if (savedSlips) {
+          const parsed = JSON.parse(savedSlips);
+          if (Array.isArray(parsed)) state.slips = parsed;
+        }
+        const savedOffset = localStorage.getItem(STORAGE_KEY_OFFSET);
+        if (savedOffset !== null && !Number.isNaN(Number(savedOffset))) {
+          state.offsetMs = Number(savedOffset);
+        }
+        const savedStage = localStorage.getItem(STORAGE_KEY_STAGE);
+        if (savedStage) {
+          document.getElementById('stageInput').value = savedStage;
+        }
+      } catch (err) {
+        console.warn('Local storage unavailable:', err);
+      }
+
+      // =========================================================================
+      // 2. DOM REFERENCES
+      // =========================================================================
+      const el = {
+        clockMain: document.getElementById('clockMain'),
+        clockTenths: document.getElementById('clockTenths'),
+        dateReadout: document.getElementById('dateReadout'),
+        offsetReadout: document.getElementById('offsetReadout'),
+        holdIndicator: document.getElementById('holdIndicator'),
+        nextSlipBadge: document.getElementById('nextSlipBadge'),
+        btnPrintNum: document.getElementById('btnPrintNum'),
+        stageInput: document.getElementById('stageInput'),
+        btnMinus: document.getElementById('btnMinus'),
+        btnPlus: document.getElementById('btnPlus'),
+        btnResetOffset: document.getElementById('btnResetOffset'),
+        btnPrint: document.getElementById('btnPrint'),
+        btnGpsRetry: document.getElementById('btnGpsRetry'),
+        gpsDot: document.getElementById('gpsDot'),
+        gpsStatusText: document.getElementById('gpsStatusText'),
+        latReadout: document.getElementById('latReadout'),
+        lonReadout: document.getElementById('lonReadout'),
+        gridReadout: document.getElementById('gridReadout'),
+        btnWakeLock: document.getElementById('btnWakeLock'),
+        wakeDot: document.getElementById('wakeDot'),
+        wakeStatusText: document.getElementById('wakeStatusText'),
+        btnSoundToggle: document.getElementById('btnSoundToggle'),
+        emptyReceiptState: document.getElementById('emptyReceiptState'),
+        activeReceipt: document.getElementById('activeReceipt'),
+        rcptStage: document.getElementById('rcptStage'),
+        rcptDate: document.getElementById('rcptDate'),
+        rcptNumber: document.getElementById('rcptNumber'),
+        rcptTime: document.getElementById('rcptTime'),
+        rcptOffsetNote: document.getElementById('rcptOffsetNote'),
+        rcptGpsStatus: document.getElementById('rcptGpsStatus'),
+        rcptLat: document.getElementById('rcptLat'),
+        rcptLon: document.getElementById('rcptLon'),
+        rcptGrid: document.getElementById('rcptGrid'),
+        rcptBarcode: document.getElementById('rcptBarcode'),
+        rcptSerial: document.getElementById('rcptSerial'),
+        rollCount: document.getElementById('rollCount'),
+        rollHistoryList: document.getElementById('rollHistoryList'),
+        btnCopyLatest: document.getElementById('btnCopyLatest'),
+        btnExportCsv: document.getElementById('btnExportCsv'),
+        btnResetRoll: document.getElementById('btnResetRoll'),
+        toastBanner: document.getElementById('toastBanner'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // =========================================================================
+      // 3. UTILITY HELPERS & TOAST FEEDBACK
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastMessage.textContent = msg;
+        el.toastBanner.classList.remove('opacity-0');
+        el.toastBanner.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toastBanner.classList.remove('opacity-100');
+          el.toastBanner.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      function pad2(n) {
+        return String(Math.floor(Math.abs(n))).padStart(2, '0');
+      }
+
+      function pad3(n) {
+        return String(Math.floor(Math.abs(n))).padStart(3, '0');
+      }
+
+      function formatRallyDate(dateObj) {
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        return `${pad2(dateObj.getDate())} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+      }
+
+      function formatOffset(ms) {
+        const secs = ms / 1000;
+        const sign = secs >= 0 ? '+' : '−';
+        return `${sign}${Math.abs(secs).toFixed(1)} s`;
+      }
+
+      function getNextSlipNumber() {
+        return state.slips.length + 1;
+      }
+
+      function updateNextSlipBadges() {
+        const nextFormatted = pad3(getNextSlipNumber());
+        el.nextSlipBadge.textContent = `#${nextFormatted}`;
+        el.btnPrintNum.textContent = nextFormatted;
+      }
+
+      // =========================================================================
+      // 4. WEB AUDIO THERMAL PRINTER SOUND SYNTHESISER
+      // =========================================================================
+      let audioCtx = null;
+      function playThermalPrintSound() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const duration = 0.34;
+
+          // Mechanical stepper motor buzz (sawtooth + bandpass filter)
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(165, now);
+          osc.frequency.linearRampToValueAtTime(220, now + 0.14);
+          osc.frequency.linearRampToValueAtTime(185, now + duration);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1100, now);
+          filter.Q.setValueAtTime(2.5, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+          gain.gain.setValueAtTime(0.075, now + duration - 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      el.btnSoundToggle.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.btnSoundToggle.textContent = state.soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+        el.btnSoundToggle.classList.toggle('text-emerald-400', state.soundEnabled);
+        el.btnSoundToggle.classList.toggle('text-zinc-500', !state.soundEnabled);
+      });
+
+      // =========================================================================
+      // 5. HIGH-PRECISION RALLY CLOCK & +/- HOLD SYNCHRONISATION
+      // =========================================================================
+      function getAdjustedNow() {
+        return new Date(Date.now() + state.offsetMs);
+      }
+
+      function adjustOffset(deltaMs) {
+        state.offsetMs += deltaMs;
+        el.offsetReadout.textContent = formatOffset(state.offsetMs);
+        try {
+          localStorage.setItem(STORAGE_KEY_OFFSET, String(state.offsetMs));
+        } catch (e) {}
+        renderClockFrame();
+      }
+
+      function renderClockFrame() {
+        const now = getAdjustedNow();
+        const hh = pad2(now.getHours());
+        const mm = pad2(now.getMinutes());
+        const ss = pad2(now.getSeconds());
+        const tenths = Math.floor(now.getMilliseconds() / 100);
+
+        el.clockMain.textContent = `${hh}:${mm}:${ss}`;
+        el.clockTenths.textContent = `.${tenths}`;
+        el.dateReadout.textContent = formatRallyDate(now);
+      }
+
+      // Smooth 30fps+ animation loop for crisp tenths & zero drift
+      function clockTick() {
+        renderClockFrame();
+        requestAnimationFrame(clockTick);
+      }
+
+      // Press-and-Hold Sync Handler (1s single tap, accelerating repeat when held)
+      function bindSyncButton(buttonEl, direction) {
+        let holdTimeout = null;
+        let repeatInterval = null;
+        let holdStartTime = 0;
+        let isHolding = false;
+
+        const stopHold = () => {
+          clearTimeout(holdTimeout);
+          clearInterval(repeatInterval);
+          holdTimeout = null;
+          repeatInterval = null;
+          isHolding = false;
+          buttonEl.classList.remove('is-pressed');
+          el.holdIndicator.classList.add('opacity-0');
+        };
+
+        const startPress = (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          stopHold();
+
+          buttonEl.classList.add('is-pressed');
+          // Immediate 1-second step on initial press
+          adjustOffset(direction * 1000);
+          holdStartTime = performance.now();
+
+          // After 360ms, begin continuous accelerated stepping
+          holdTimeout = setTimeout(() => {
+            isHolding = true;
+            el.holdIndicator.classList.remove('opacity-0');
+
+            repeatInterval = setInterval(() => {
+              if (!isHolding) return;
+              const heldDuration = performance.now() - holdStartTime;
+              // Accelerate step size the longer the button is held
+              let stepSeconds = 1;
+              if (heldDuration > 3200) {
+                stepSeconds = 10;
+              } else if (heldDuration > 1600) {
+                stepSeconds = 5;
+              } else {
+                stepSeconds = 1;
+              }
+              el.holdIndicator.textContent = `HOLDING: ${direction > 0 ? '+' : '−'}${stepSeconds}S RAPID SYNC`;
+              adjustOffset(direction * stepSeconds * 1000);
+            }, 95);
+          }, 360);
+        };
+
+        buttonEl.addEventListener('pointerdown', startPress);
+        buttonEl.addEventListener('pointerup', stopHold);
+        buttonEl.addEventListener('pointerleave', stopHold);
+        buttonEl.addEventListener('pointercancel', stopHold);
+      }
+
+      bindSyncButton(el.btnMinus, -1);
+      bindSyncButton(el.btnPlus, 1);
+
+      el.btnResetOffset.addEventListener('click', () => {
+        state.offsetMs = 0;
+        el.offsetReadout.textContent = formatOffset(0);
+        try {
+          localStorage.setItem(STORAGE_KEY_OFFSET, '0');
+        } catch (e) {}
+        renderClockFrame();
+        showToast('Sync offset zeroed to system clock');
+      });
+
+      el.stageInput.addEventListener('input', () => {
+        try {
+          localStorage.setItem(STORAGE_KEY_STAGE, el.stageInput.value);
+        } catch (e) {}
+      });
+
+      // =========================================================================
+      // 6. GPS LOCATION & UK OS NATIONAL GRID CONVERSION
+      // =========================================================================
+      // Approximate WGS84 to OSGB36 National Grid Reference (valid across Great Britain)
+      function latLonToOSGrid(lat, lon) {
+        if (lat < 49.5 || lat > 61.0 || lon < -8.5 || lon > 2.0) {
+          return 'OUTSIDE UK GRID';
+        }
+        const phi = (lat * Math.PI) / 180;
+        const lambda = (lon * Math.PI) / 180;
+
+        // Airy 1830 major & minor semi-axes
+        const a = 6377563.396;
+        const b = 6356256.909;
+        const F0 = 0.9996012717;
+        const phi0 = (49 * Math.PI) / 180;
+        const lambda0 = (-2 * Math.PI) / 180;
+        const N0 = -100000;
+        const E0 = 400000;
+        const e2 = 1 - (b * b) / (a * a);
+        const n = (a - b) / (a + b);
+        const n2 = n * n;
+        const n3 = n * n * n;
+
+        const cosPhi = Math.cos(phi);
+        const sinPhi = Math.sin(phi);
+        const nu = (a * F0) / Math.sqrt(1 - e2 * sinPhi * sinPhi);
+        const rho = (a * F0 * (1 - e2)) / Math.pow(1 - e2 * sinPhi * sinPhi, 1.5);
+        const eta2 = nu / rho - 1;
+
+        const Ma = (1 + n + (5 / 4) * n2 + (5 / 4) * n3) * (phi - phi0);
+        const Mb = (3 * n + 3 * n2 + (21 / 8) * n3) * Math.sin(phi - phi0) * Math.cos(phi + phi0);
+        const Mc = ((15 / 8) * n2 + (15 / 8) * n3) * Math.sin(2 * (phi - phi0)) * Math.cos(2 * (phi + phi0));
+        const Md = (35 / 24) * n3 * Math.sin(3 * (phi - phi0)) * Math.cos(3 * (phi + phi0));
+        const M = b * F0 * (Ma - Mb + Mc - Md);
+
+        const cos3phi = cosPhi * cosPhi * cosPhi;
+        const cos5phi = cos3phi * cosPhi * cosPhi;
+        const tan2phi = Math.tan(phi) * Math.tan(phi);
+        const tan4phi = tan2phi * tan2phi;
+
+        const I = M + N0;
+        const II = (nu / 2) * sinPhi * cosPhi;
+        const III = (nu / 24) * sinPhi * cos3phi * (5 - tan2phi + 9 * eta2);
+        const IIIA = (nu / 720) * sinPhi * cos5phi * (61 - 58 * tan2phi + tan4phi);
+        const IV = nu * cosPhi;
+        const V = (nu / 6) * cos3phi * (nu / rho - tan2phi);
+        const VI = (nu / 120) * cos5phi * (5 - 18 * tan2phi + tan4phi + 14 * eta2 - 58 * tan2phi * eta2);
+
+        const dLon = lambda - lambda0;
+        const dLon2 = dLon * dLon;
+        const dLon3 = dLon2 * dLon;
+        const dLon4 = dLon3 * dLon;
+        const dLon5 = dLon4 * dLon;
+        const dLon6 = dLon5 * dLon;
+
+        const N = I + II * dLon2 + III * dLon4 + IIIA * dLon6;
+        const E = E0 + IV * dLon + V * dLon3 + VI * dLon5;
+
+        const e100k = Math.floor(E / 100000);
+        const n100k = Math.floor(N / 100000);
+        if (e100k < 0 || e100k > 6 || n100k < 0 || n100k > 12) return 'OUTSIDE UK GRID';
+
+        let l1 = (19 - n100k) - ((19 - n100k) % 5) + Math.floor((e100k + 10) / 5);
+        let l2 = (((19 - n100k) * 5) % 25) + (e100k % 5);
+        if (l1 > 7) l1++;
+        if (l2 > 7) l2++;
+
+        const letters = String.fromCharCode(65 + l1) + String.fromCharCode(65 + l2);
+        const eRemainder = Math.floor((E % 100000) / 100);
+        const nRemainder = Math.floor((N % 100000) / 100);
+
+        return `${letters} ${String(eRemainder).padStart(3, '0')} ${String(nRemainder).padStart(3, '0')}`;
+      }
+
+      function formatLat(lat) {
+        if (lat === null || lat === undefined) return 'NO GPS FIX';
+        const hemi = lat >= 0 ? 'N' : 'S';
+        return `${Math.abs(lat).toFixed(5)}° ${hemi}`;
+      }
+
+      function formatLon(lon) {
+        if (lon === null || lon === undefined) return 'NO GPS FIX';
+        const hemi = lon >= 0 ? 'E' : 'W';
+        return `${Math.abs(lon).toFixed(5).padStart(9, '0')}° ${hemi}`;
+      }
+
+      function updateGpsUI() {
+        const { status, lat, lon, accuracy } = state.gps;
+        if (status === 'locked' && lat !== null) {
+          el.gpsDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          el.btnGpsRetry.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-emerald-800/70 text-[11px] font-mono font-semibold text-emerald-400 hover:border-emerald-600 transition';
+          el.gpsStatusText.textContent = `GPS LOCKED (±${Math.round(accuracy)}m)`;
+          el.latReadout.textContent = formatLat(lat);
+          el.lonReadout.textContent = formatLon(lon);
+          el.gridReadout.textContent = `${latLonToOSGrid(lat, lon)} (±${Math.round(accuracy)}m)`;
+        } else if (status === 'acquiring') {
+          el.gpsDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+          el.btnGpsRetry.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-[11px] font-mono font-semibold text-amber-400 hover:border-zinc-700 transition';
+          el.gpsStatusText.textContent = 'ACQUIRING GPS...';
+        } else {
+          el.gpsDot.className = 'w-2 h-2 rounded-full bg-red-500';
+          el.btnGpsRetry.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-red-900/70 text-[11px] font-mono font-semibold text-red-400 hover:border-red-700 transition';
+          el.gpsStatusText.textContent = 'GPS UNAVAILABLE';
+          el.latReadout.textContent = 'NO FIX';
+          el.lonReadout.textContent = 'NO FIX';
+          el.gridReadout.textContent = 'CHECK PERMISSIONS';
+        }
+      }
+
+      function startGpsWatcher() {
+        if (!('geolocation' in navigator)) {
+          state.gps.status = 'unavailable';
+          updateGpsUI();
+          return;
+        }
+        if (state.gps.watchId !== null) {
+          navigator.geolocation.clearWatch(state.gps.watchId);
+        }
+        state.gps.status = 'acquiring';
+        updateGpsUI();
+
+        state.gps.watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            state.gps.status = 'locked';
+            state.gps.lat = pos.coords.latitude;
+            state.gps.lon = pos.coords.longitude;
+            state.gps.accuracy = pos.coords.accuracy;
+            state.gps.timestamp = pos.timestamp;
+            updateGpsUI();
+          },
+          (err) => {
+            console.warn('GPS warning:', err.message);
+            if (state.gps.lat === null) {
+              state.gps.status = 'unavailable';
+              updateGpsUI();
+            }
+          },
+          {
+            enableHighAccuracy: true,
+            maximumAge: 3000,
+            timeout: 12000
+          }
+        );
+      }
+
+      el.btnGpsRetry.addEventListener('click', () => {
+        showToast('Refreshing GPS satellite fix...');
+        startGpsWatcher();
+      });
+
+      // =========================================================================
+      // 7. SCREEN WAKE LOCK API
+      // =========================================================================
+      function updateWakeLockUI(active, supported = true) {
+        if (!supported) {
+          el.wakeDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+          el.wakeStatusText.textContent = 'WAKE LOCK: N/A';
+          return;
+        }
+        if (active) {
+          el.wakeDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          el.btnWakeLock.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-emerald-800/70 text-[11px] font-mono font-semibold text-emerald-400 hover:border-emerald-600 transition';
+          el.wakeStatusText.textContent = 'WAKE LOCK: ON';
+        } else {
+          el.wakeDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          el.btnWakeLock.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 border border-amber-800/70 text-[11px] font-mono font-semibold text-amber-400 hover:border-amber-600 transition';
+          el.wakeStatusText.textContent = 'WAKE LOCK: OFF (TAP)';
+        }
+      }
+
+      async function requestScreenWakeLock(silent = false) {
+        if (!('wakeLock' in navigator)) {
+          updateWakeLockUI(false, false);
+          return;
+        }
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          updateWakeLockUI(true, true);
+          state.wakeLock.addEventListener('release', () => {
+            state.wakeLock = null;
+            updateWakeLockUI(false, true);
+          });
+          if (!silent) showToast('Screen Wake Lock engaged');
+        } catch (err) {
+          updateWakeLockUI(false, true);
+          if (!silent) showToast('Tap Wake Lock badge to keep screen awake');
+        }
+      }
+
+      el.btnWakeLock.addEventListener('click', () => {
+        if (state.wakeLock) {
+          state.wakeLock.release().then(() => {
+            state.wakeLock = null;
+            updateWakeLockUI(false, true);
+            showToast('Screen Wake Lock released');
+          });
+        } else {
+          requestScreenWakeLock(false);
+        }
+      });
+
+      // Re-acquire Wake Lock automatically when returning to the browser tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !state.wakeLock) {
+          requestScreenWakeLock(true);
+        }
+      });
+
+      // =========================================================================
+      // 8. RECEIPT RENDERING, BARCODE GENERATION & ROLL MANAGEMENT
+      // =========================================================================
+      function renderBarcode(seedString) {
+        el.rcptBarcode.innerHTML = '';
+        let hash = 2166136261;
+        for (let i = 0; i < seedString.length; i++) {
+          hash ^= seedString.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const barCount = 46;
+        for (let i = 0; i < barCount; i++) {
+          const bit = (hash >>> (i % 24)) & 1;
+          const alt = ((hash >> ((i * 3) % 16)) & 3);
+          const bar = document.createElement('div');
+          bar.style.backgroundColor = (bit || alt === 0) ? '#18181b' : 'transparent';
+          bar.style.flex = (alt === 2) ? '2' : '1';
+          el.rcptBarcode.appendChild(bar);
+        }
+      }
+
+      function displaySlipOnReceipt(slip, animate = false) {
+        el.emptyReceiptState.classList.add('hidden');
+        el.activeReceipt.classList.remove('hidden');
+
+        if (animate) {
+          el.activeReceipt.classList.remove('animate-feed');
+          void el.activeReceipt.offsetWidth; // Force reflow to restart animation
+          el.activeReceipt.classList.add('animate-feed');
+        }
+
+        el.rcptStage.textContent = slip.stage || 'RALLY CONTROL';
+        el.rcptDate.textContent = slip.date;
+        el.rcptNumber.textContent = `#${pad3(slip.number)}`;
+        el.rcptTime.textContent = slip.time;
+        el.rcptOffsetNote.textContent = `SYNC OFFSET: ${slip.offset}`;
+        el.rcptGpsStatus.textContent = slip.gpsStatus;
+        el.rcptLat.textContent = slip.latText;
+        el.rcptLon.textContent = slip.lonText;
+        el.rcptGrid.textContent = slip.gridText;
+
+        const cleanSerial = `${(slip.stage || 'TC').replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase()}-${pad3(slip.number)}-${slip.time.replace(/[^0-9]/g, '')}`;
+        el.rcptSerial.textContent = cleanSerial;
+        renderBarcode(cleanSerial);
+
+        el.btnCopyLatest.disabled = false;
+        el.btnExportCsv.disabled = false;
+      }
+
+      function renderRollHistory() {
+        el.rollCount.textContent = String(state.slips.length);
+        updateNextSlipBadges();
+
+        if (state.slips.length === 0) {
+          el.rollHistoryList.innerHTML = '<div class="text-xs text-zinc-500 italic py-2">No slips printed yet.</div>';
+          el.activeReceipt.classList.add('hidden');
+          el.emptyReceiptState.classList.remove('hidden');
+          el.btnCopyLatest.disabled = true;
+          el.btnExportCsv.disabled = true;
+          return;
+        }
+
+        // Show newest slips at top of history list
+        el.rollHistoryList.innerHTML = '';
+        const reversed = [...state.slips].reverse();
+        reversed.forEach((slip) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'w-full text-left bg-zinc-950 hover:bg-zinc-900 border border-zinc-800/90 hover:border-zinc-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2 transition';
+          item.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono font-extrabold text-xs text-red-500 shrink-0">#${pad3(slip.number)}</span>
+              <span class="font-mono font-bold text-xs text-zinc-100 shrink-0">${slip.time}</span>
+              <span class="text-[11px] text-zinc-400 truncate">${slip.gridText}</span>
+            </div>
+            <span class="text-[10px] font-mono text-zinc-500 shrink-0">VIEW</span>
+          `;
+          item.addEventListener('click', () => {
+            displaySlipOnReceipt(slip, true);
+            showToast(`Viewing Slip #${pad3(slip.number)}`);
+          });
+          el.rollHistoryList.appendChild(item);
+        });
+      }
+
+      function saveSlipsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY_SLIPS, JSON.stringify(state.slips));
+        } catch (e) {}
+      }
+
+      // PRINT BUTTON ACTION
+      el.btnPrint.addEventListener('click', () => {
+        if (state.isPrintingCooldown) return;
+
+        // Ensure wake lock is active on user gesture if not yet granted
+        if (!state.wakeLock && 'wakeLock' in navigator) {
+          requestScreenWakeLock(true);
+        }
+
+        // Debounce lockout (450ms) to prevent double-printing over bumps
+        state.isPrintingCooldown = true;
+        el.btnPrint.disabled = true;
+        el.btnPrint.classList.add('printing-active');
+
+        const now = getAdjustedNow();
+        const hh = pad2(now.getHours());
+        const mm = pad2(now.getMinutes());
+        const ss = pad2(now.getSeconds());
+        const tenths = Math.floor(now.getMilliseconds() / 100);
+
+        const slipNumber = getNextSlipNumber();
+        const hasGps = state.gps.lat !== null && state.gps.lon !== null;
+
+        const slip = {
+          number: slipNumber,
+          stage: el.stageInput.value.trim().toUpperCase() || 'RALLY CONTROL',
+          date: formatRallyDate(now),
+          time: `${hh}:${mm}:${ss}.${tenths}`,
+          offset: formatOffset(state.offsetMs),
+          gpsStatus: hasGps ? `LOCKED (±${Math.round(state.gps.accuracy)}m)` : 'NO GPS FIX',
+          latText: hasGps ? formatLat(state.gps.lat) : 'UNAVAILABLE',
+          lonText: hasGps ? formatLon(state.gps.lon) : 'UNAVAILABLE',
+          gridText: hasGps ? latLonToOSGrid(state.gps.lat, state.gps.lon) : 'NO FIX',
+          rawLat: hasGps ? state.gps.lat.toFixed(6) : '',
+          rawLon: hasGps ? state.gps.lon.toFixed(6) : ''
+        };
+
+        state.slips.push(slip);
+        saveSlipsToStorage();
+        playThermalPrintSound();
+        displaySlipOnReceipt(slip, true);
+        renderRollHistory();
+
+        setTimeout(() => {
+          state.isPrintingCooldown = false;
+          el.btnPrint.disabled = false;
+          el.btnPrint.classList.remove('printing-active');
+        }, 450);
+      });
+
+      // =========================================================================
+      // 9. COPY TEXT, CSV EXPORT & TWO-STEP PROTECTED RESET
+      // =========================================================================
+      el.btnCopyLatest.addEventListener('click', () => {
+        if (state.slips.length === 0) return;
+        const slipNumText = el.rcptNumber.textContent;
+        const targetSlip = state.slips.find((s) => `#${pad3(s.number)}` === slipNumText) || state.slips[state.slips.length - 1];
+
+        const formattedText = [
+          `OFFICIAL TIMING SLIP — ${targetSlip.stage}`,
+          `SLIP NO: #${pad3(targetSlip.number)}`,
+          `DATE:    ${targetSlip.date}`,
+          `TIME:    ${targetSlip.time} (Offset ${targetSlip.offset})`,
+          `GPS:     ${targetSlip.gpsStatus}`,
+          `LAT/LON: ${targetSlip.latText}, ${targetSlip.lonText}`,
+          `OS GRID: ${targetSlip.gridText}`
+        ].join('\n');
+
+        const tempArea = document.createElement('textarea');
+        tempArea.value = formattedText;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Slip #${pad3(targetSlip.number)} copied to clipboard`);
+        } catch (err) {
+          showToast('Unable to copy slip text');
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      el.btnExportCsv.addEventListener('click', () => {
+        if (state.slips.length === 0) return;
+        const headers = ['Slip_Number', 'Control_Stage', 'Date', 'Rally_Time', 'Sync_Offset', 'GPS_Status', 'Latitude', 'Longitude', 'OS_Grid_Ref'];
+        const rows = state.slips.map((s) => [
+          pad3(s.number),
+          `"${(s.stage || '').replace(/"/g, '""')}"`,
+          `"${s.date}"`,
+          s.time,
+          `"${s.offset}"`,
+          `"${s.gpsStatus}"`,
+          s.rawLat || 'N/A',
+          s.rawLon || 'N/A',
+          `"${s.gridText}"`
+        ].join(','));
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `rally_timing_roll_${new Date().toISOString().slice(0, 10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Exported ${state.slips.length} slip(s) to CSV`);
+      });
+
+      // Two-step confirmation for resetting roll back to #001
+      let resetConfirmArmed = false;
+      let resetConfirmTimer = null;
+      el.btnResetRoll.addEventListener('click', () => {
+        if (state.slips.length === 0) {
+          showToast('Roll is already at #001');
+          return;
+        }
+        if (!resetConfirmArmed) {
+          resetConfirmArmed = true;
+          el.btnResetRoll.textContent = 'Confirm Clear Roll?';
+          el.btnResetRoll.classList.add('bg-red-900', 'text-white', 'border-red-500');
+          resetConfirmTimer = setTimeout(() => {
+            resetConfirmArmed = false;
+            el.btnResetRoll.textContent = 'Reset Roll (#001)';
+            el.btnResetRoll.classList.remove('bg-red-900', 'text-white', 'border-red-500');
+          }, 3500);
+        } else {
+          clearTimeout(resetConfirmTimer);
+          resetConfirmArmed = false;
+          el.btnResetRoll.textContent = 'Reset Roll (#001)';
+          el.btnResetRoll.classList.remove('bg-red-900', 'text-white', 'border-red-500');
+
+          state.slips = [];
+          saveSlipsToStorage();
+          renderRollHistory();
+          showToast('Receipt roll cleared — next slip #001');
+        }
+      });
+
+      // =========================================================================
+      // 10. INITIALISE ON WINDOW LOAD
+      // =========================================================================
+      window.addEventListener('load', () => {
+        el.offsetReadout.textContent = formatOffset(state.offsetMs);
+        renderRollHistory();
+        if (state.slips.length > 0) {
+          displaySlipOnReceipt(state.slips[state.slips.length - 1], false);
+        }
+        startGpsWatcher();
+        requestScreenWakeLock(true);
+        requestAnimationFrame(clockTick);
+      });
+    })();
+  </script>
+</body>
+</html>
