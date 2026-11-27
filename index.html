@@ -74,6 +74,13 @@
       color: #ffffff;
     }
 
+    .btn-sync:disabled, .btn-sync.is-locked {
+      opacity: 0.35;
+      pointer-events: none;
+      box-shadow: none;
+      transform: none;
+    }
+
     /* Giant Glove-Friendly Sticky Print Button */
     .btn-print {
       background: linear-gradient(180deg, #e11d1d 0%, #990f0f 100%);
@@ -214,7 +221,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-2.5 h-2.5 rounded-full bg-red-600 shadow-[0_0_10px_#ff1e1e] animate-pulse"></div>
         <h1 class="text-xs sm:text-sm font-extrabold tracking-widest uppercase text-zinc-200">
-          RALLY MASTER CLOCK <span class="text-red-500 font-mono">TC-01</span>
+          RALLY MASTER CLOCK <span id="headerCarBadge" class="text-red-500 font-mono">CAR 7</span>
         </h1>
       </div>
 
@@ -247,26 +254,35 @@
       <!-- LEFT COLUMN: Rally Clock, Sync Controls & GPS Telemetry -->
       <section class="lg:col-span-7 bg-[#121216] border border-[#24242c] rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-2xl">
 
-        <!-- Control / Stage Header Input & Offset Indicator -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex-1">
-            <label for="stageInput" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1">
-              Control / Stage Header (Printed on Slip)
+        <!-- Prominent Car Number Input & Sync Lock / Offset Controls -->
+        <div class="flex flex-col gap-3">
+          <div>
+            <label for="carInput" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1">
+              Car Number (Printed on Slip)
             </label>
-            <input id="stageInput" type="text" maxlength="28" value="TC 01"
-              placeholder="e.g. TC 04 — SWEET LAMB"
-              class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 focus:outline-none rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono font-bold text-zinc-100 uppercase tracking-wider" />
+            <input id="carInput" type="text" maxlength="24" value="CAR 7"
+              placeholder="e.g. CAR 7 or 52"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-base sm:text-lg font-mono font-extrabold text-zinc-100 uppercase tracking-wider" />
           </div>
 
-          <div class="flex items-center justify-between sm:justify-end gap-2 sm:pt-4">
-            <div class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-right">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
               <div class="text-[9px] uppercase tracking-wider text-zinc-500 font-bold">Sync Offset</div>
               <div id="offsetReadout" class="text-xs font-mono font-bold text-red-400">+0.0 s</div>
             </div>
-            <button id="btnResetOffset" type="button" title="Reset clock offset back to device/network time"
-              class="px-2.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold uppercase tracking-wider text-zinc-300 transition">
-              Zero Sync
-            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="btnSyncLock" type="button" title="Lock or unlock +/- 1s sync adjustment"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition">
+                <span id="syncLockIcon" aria-hidden="true">🔓</span>
+                <span id="syncLockLabel">Lock Sync</span>
+              </button>
+
+              <button id="btnResetOffset" type="button" title="Reset clock offset back to device/network time"
+                class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none border border-zinc-700 text-[11px] font-bold uppercase tracking-wider text-zinc-300 transition">
+                Zero Sync
+              </button>
+            </div>
           </div>
         </div>
 
@@ -365,8 +381,8 @@
               <!-- Top Header -->
               <div class="text-center pb-2.5">
                 <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-600">OFFICIAL TIMING SLIP</div>
-                <div id="rcptStage" class="text-sm font-extrabold uppercase tracking-wide mt-0.5 text-zinc-900">
-                  TC 01
+                <div id="rcptCarHeader" class="text-base font-extrabold uppercase tracking-wide mt-0.5 text-zinc-950">
+                  CAR 7
                 </div>
                 <div id="rcptDate" class="text-[11px] text-zinc-600 mt-0.5">27 NOV 2026</div>
               </div>
@@ -411,14 +427,14 @@
 
               <div class="receipt-divider my-2.5"></div>
 
-              <!-- Interactive Tap-to-Fill Car No. & Marshal Fields + Procedural Barcode -->
+              <!-- Interactive Tap-to-Fill Control / TC & Marshal Fields + Procedural Barcode -->
               <div class="pt-0.5">
                 <div class="flex justify-between items-center gap-2 text-[10px] text-zinc-700 mb-2.5">
-                  <label for="rcptCarInput" class="flex items-center gap-1 font-bold cursor-text">
-                    <span>CAR NO:</span>
-                    <input id="rcptCarInput" type="text" maxlength="8" inputmode="text" placeholder="______"
-                      aria-label="Tap to enter Car Number"
-                      class="receipt-inline-input w-14 text-center" />
+                  <label for="rcptControlInput" class="flex items-center gap-1 font-bold cursor-text">
+                    <span>CONTROL / TC:</span>
+                    <input id="rcptControlInput" type="text" maxlength="10" inputmode="text" placeholder="______"
+                      aria-label="Tap to enter Control or TC"
+                      class="receipt-inline-input w-16 text-center" />
                   </label>
                   <label for="rcptMarshalInput" class="flex items-center gap-1 font-bold cursor-text">
                     <span>MARSHAL:</span>
@@ -429,7 +445,7 @@
                 </div>
                 <div id="rcptBarcode" class="w-full h-8 flex items-stretch justify-between gap-[1.5px] opacity-85" aria-hidden="true"></div>
                 <div id="rcptSerial" class="text-center text-[9px] tracking-[0.22em] text-zinc-500 mt-1">
-                  TC01-001-1353265
+                  CAR7-001-1353265
                 </div>
               </div>
             </article>
@@ -503,13 +519,17 @@
       // =========================================================================
       const STORAGE_KEY_SLIPS = 'rally_clock_slips_v1';
       const STORAGE_KEY_OFFSET = 'rally_clock_offset_ms_v1';
-      const STORAGE_KEY_STAGE = 'rally_clock_stage_v1';
+      const STORAGE_KEY_SYNC_LOCKED = 'rally_clock_sync_locked_v1';
+      const STORAGE_KEY_CAR = 'rally_clock_car_v1';
+      const STORAGE_KEY_CONTROL = 'rally_clock_control_v1';
       const STORAGE_KEY_MARSHAL = 'rally_clock_marshal_v1';
 
       const state = {
         offsetMs: 0,
+        syncLocked: false,
         slips: [],
         activeSlipNumber: null,
+        defaultControl: '',
         defaultMarshal: '',
         soundEnabled: true,
         isPrintingCooldown: false,
@@ -535,9 +555,17 @@
         if (savedOffset !== null && !Number.isNaN(Number(savedOffset))) {
           state.offsetMs = Number(savedOffset);
         }
-        const savedStage = localStorage.getItem(STORAGE_KEY_STAGE);
-        if (savedStage) {
-          document.getElementById('stageInput').value = savedStage;
+        const savedSyncLocked = localStorage.getItem(STORAGE_KEY_SYNC_LOCKED);
+        if (savedSyncLocked === 'true') {
+          state.syncLocked = true;
+        }
+        const savedCar = localStorage.getItem(STORAGE_KEY_CAR);
+        if (savedCar) {
+          document.getElementById('carInput').value = savedCar;
+        }
+        const savedControl = localStorage.getItem(STORAGE_KEY_CONTROL);
+        if (savedControl) {
+          state.defaultControl = savedControl;
         }
         const savedMarshal = localStorage.getItem(STORAGE_KEY_MARSHAL);
         if (savedMarshal) {
@@ -551,6 +579,7 @@
       // 2. DOM REFERENCES
       // =========================================================================
       const el = {
+        headerCarBadge: document.getElementById('headerCarBadge'),
         clockMain: document.getElementById('clockMain'),
         clockTenths: document.getElementById('clockTenths'),
         dateReadout: document.getElementById('dateReadout'),
@@ -558,7 +587,10 @@
         holdIndicator: document.getElementById('holdIndicator'),
         nextSlipBadge: document.getElementById('nextSlipBadge'),
         btnPrintNum: document.getElementById('btnPrintNum'),
-        stageInput: document.getElementById('stageInput'),
+        carInput: document.getElementById('carInput'),
+        btnSyncLock: document.getElementById('btnSyncLock'),
+        syncLockIcon: document.getElementById('syncLockIcon'),
+        syncLockLabel: document.getElementById('syncLockLabel'),
         btnMinus: document.getElementById('btnMinus'),
         btnPlus: document.getElementById('btnPlus'),
         btnResetOffset: document.getElementById('btnResetOffset'),
@@ -575,7 +607,7 @@
         btnSoundToggle: document.getElementById('btnSoundToggle'),
         emptyReceiptState: document.getElementById('emptyReceiptState'),
         activeReceipt: document.getElementById('activeReceipt'),
-        rcptStage: document.getElementById('rcptStage'),
+        rcptCarHeader: document.getElementById('rcptCarHeader'),
         rcptDate: document.getElementById('rcptDate'),
         rcptNumber: document.getElementById('rcptNumber'),
         rcptTime: document.getElementById('rcptTime'),
@@ -584,7 +616,7 @@
         rcptLat: document.getElementById('rcptLat'),
         rcptLon: document.getElementById('rcptLon'),
         rcptGrid: document.getElementById('rcptGrid'),
-        rcptCarInput: document.getElementById('rcptCarInput'),
+        rcptControlInput: document.getElementById('rcptControlInput'),
         rcptMarshalInput: document.getElementById('rcptMarshalInput'),
         rcptBarcode: document.getElementById('rcptBarcode'),
         rcptSerial: document.getElementById('rcptSerial'),
@@ -639,6 +671,30 @@
         const nextFormatted = pad3(getNextSlipNumber());
         el.nextSlipBadge.textContent = `#${nextFormatted}`;
         el.btnPrintNum.textContent = nextFormatted;
+      }
+
+      function updateHeaderCarBadge() {
+        const val = el.carInput.value.trim().toUpperCase();
+        el.headerCarBadge.textContent = val || 'NO CAR';
+      }
+
+      function updateSyncLockUI() {
+        const locked = state.syncLocked;
+        el.btnMinus.disabled = locked;
+        el.btnPlus.disabled = locked;
+        el.btnResetOffset.disabled = locked;
+        el.btnMinus.classList.toggle('is-locked', locked);
+        el.btnPlus.classList.toggle('is-locked', locked);
+
+        if (locked) {
+          el.syncLockIcon.textContent = '🔒';
+          el.syncLockLabel.textContent = 'Sync Locked';
+          el.btnSyncLock.className = 'flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-950/70 border border-amber-500/80 text-[11px] font-bold uppercase tracking-wider text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)] transition';
+        } else {
+          el.syncLockIcon.textContent = '🔓';
+          el.syncLockLabel.textContent = 'Lock Sync';
+          el.btnSyncLock.className = 'flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition';
+        }
       }
 
       // =========================================================================
@@ -700,6 +756,7 @@
       }
 
       function adjustOffset(deltaMs) {
+        if (state.syncLocked) return;
         state.offsetMs += deltaMs;
         el.offsetReadout.textContent = formatOffset(state.offsetMs);
         try {
@@ -742,6 +799,10 @@
         };
 
         const startPress = (e) => {
+          if (state.syncLocked) {
+            showToast('Sync is locked — tap Sync Locked to adjust');
+            return;
+          }
           if (e.button !== undefined && e.button !== 0) return;
           e.preventDefault();
           stopHold();
@@ -751,11 +812,12 @@
           holdStartTime = performance.now();
 
           holdTimeout = setTimeout(() => {
+            if (state.syncLocked) return;
             isHolding = true;
             el.holdIndicator.classList.remove('opacity-0');
 
             repeatInterval = setInterval(() => {
-              if (!isHolding) return;
+              if (!isHolding || state.syncLocked) return;
               const heldDuration = performance.now() - holdStartTime;
               let stepSeconds = 1;
               if (heldDuration > 3200) {
@@ -780,7 +842,17 @@
       bindSyncButton(el.btnMinus, -1);
       bindSyncButton(el.btnPlus, 1);
 
+      el.btnSyncLock.addEventListener('click', () => {
+        state.syncLocked = !state.syncLocked;
+        try {
+          localStorage.setItem(STORAGE_KEY_SYNC_LOCKED, String(state.syncLocked));
+        } catch (e) {}
+        updateSyncLockUI();
+        showToast(state.syncLocked ? 'Sync locked — ±1s buttons disabled' : 'Sync unlocked — ±1s buttons active');
+      });
+
       el.btnResetOffset.addEventListener('click', () => {
+        if (state.syncLocked) return;
         state.offsetMs = 0;
         el.offsetReadout.textContent = formatOffset(0);
         try {
@@ -790,9 +862,10 @@
         showToast('Sync offset zeroed to system clock');
       });
 
-      el.stageInput.addEventListener('input', () => {
+      el.carInput.addEventListener('input', () => {
+        updateHeaderCarBadge();
         try {
-          localStorage.setItem(STORAGE_KEY_STAGE, el.stageInput.value);
+          localStorage.setItem(STORAGE_KEY_CAR, el.carInput.value);
         } catch (e) {}
       });
 
@@ -1038,7 +1111,8 @@
           el.activeReceipt.classList.add('animate-feed');
         }
 
-        el.rcptStage.textContent = slip.stage || 'RALLY CONTROL';
+        const displayCar = slip.carNo || slip.stage || 'CAR --';
+        el.rcptCarHeader.textContent = displayCar;
         el.rcptDate.textContent = slip.date;
         el.rcptNumber.textContent = `#${pad3(slip.number)}`;
         el.rcptTime.textContent = slip.time;
@@ -1048,11 +1122,12 @@
         el.rcptLon.textContent = slip.lonText;
         el.rcptGrid.textContent = slip.gridText;
 
-        // Populate tap-to-fill Car No. & Marshal fields
-        el.rcptCarInput.value = slip.carNo || '';
+        // Populate tap-to-fill Control / TC & Marshal fields
+        el.rcptControlInput.value = slip.controlTc || '';
         el.rcptMarshalInput.value = slip.marshal || '';
 
-        const cleanSerial = `${(slip.stage || 'TC').replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase()}-${pad3(slip.number)}-${slip.time.replace(/[^0-9]/g, '')}`;
+        const cleanPrefix = displayCar.replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase() || 'CAR';
+        const cleanSerial = `${cleanPrefix}-${pad3(slip.number)}-${slip.time.replace(/[^0-9]/g, '')}`;
         el.rcptSerial.textContent = cleanSerial;
         renderBarcode(cleanSerial);
 
@@ -1060,12 +1135,16 @@
         el.btnExportCsv.disabled = false;
       }
 
-      // Live-save Car No. when tapped and edited directly on the thermal receipt
-      el.rcptCarInput.addEventListener('input', () => {
+      // Live-save Control / TC when tapped and edited directly on the thermal receipt
+      el.rcptControlInput.addEventListener('input', () => {
         if (state.activeSlipNumber === null) return;
         const slip = getSlipByNumber(state.activeSlipNumber);
         if (slip) {
-          slip.carNo = el.rcptCarInput.value.toUpperCase();
+          slip.controlTc = el.rcptControlInput.value.toUpperCase();
+          state.defaultControl = slip.controlTc;
+          try {
+            localStorage.setItem(STORAGE_KEY_CONTROL, state.defaultControl);
+          } catch (e) {}
           saveSlipsToStorage();
           renderRollHistoryListOnly();
         }
@@ -1102,8 +1181,9 @@
           item.type = 'button';
           item.className = `w-full text-left ${isSelected ? 'bg-zinc-900 border-red-500/60' : 'bg-zinc-950 hover:bg-zinc-900 border-zinc-800/90 hover:border-zinc-700'} border rounded-lg px-3 py-2 flex items-center justify-between gap-2 transition`;
 
-          const carBadge = slip.carNo
-            ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-mono font-bold text-amber-300 shrink-0">CAR ${slip.carNo}</span>`
+          const displayCar = slip.carNo || slip.stage || '';
+          const carBadge = displayCar
+            ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-mono font-bold text-amber-300 shrink-0">${displayCar}</span>`
             : '';
 
           item.innerHTML = `
@@ -1161,10 +1241,12 @@
 
         const slipNumber = getNextSlipNumber();
         const hasGps = state.gps.lat !== null && state.gps.lon !== null;
+        const enteredCar = el.carInput.value.trim().toUpperCase() || 'CAR --';
 
         const slip = {
           number: slipNumber,
-          stage: el.stageInput.value.trim().toUpperCase() || 'RALLY CONTROL',
+          carNo: enteredCar,
+          controlTc: state.defaultControl || '',
           date: formatRallyDate(now),
           time: `${hh}:${mm}:${ss}.${tenths}`,
           offset: formatOffset(state.offsetMs),
@@ -1174,7 +1256,6 @@
           gridText: hasGps ? latLonToOSGrid(state.gps.lat, state.gps.lon) : 'NO FIX',
           rawLat: hasGps ? state.gps.lat.toFixed(6) : '',
           rawLon: hasGps ? state.gps.lon.toFixed(6) : '',
-          carNo: '',
           marshal: state.defaultMarshal || ''
         };
 
@@ -1197,17 +1278,18 @@
       el.btnCopyLatest.addEventListener('click', () => {
         if (state.slips.length === 0) return;
         const targetSlip = getSlipByNumber(state.activeSlipNumber) || state.slips[state.slips.length - 1];
+        const displayCar = targetSlip.carNo || targetSlip.stage || 'CAR --';
 
         const formattedText = [
-          `OFFICIAL TIMING SLIP — ${targetSlip.stage}`,
-          `SLIP NO: #${pad3(targetSlip.number)}`,
-          `DATE:    ${targetSlip.date}`,
-          `TIME:    ${targetSlip.time} (Offset ${targetSlip.offset})`,
-          `GPS:     ${targetSlip.gpsStatus}`,
-          `LAT/LON: ${targetSlip.latText}, ${targetSlip.lonText}`,
-          `OS GRID: ${targetSlip.gridText}`,
-          `CAR NO:  ${targetSlip.carNo || 'N/A'}`,
-          `MARSHAL: ${targetSlip.marshal || 'N/A'}`
+          `OFFICIAL TIMING SLIP — ${displayCar}`,
+          `SLIP NO:    #${pad3(targetSlip.number)}`,
+          `DATE:       ${targetSlip.date}`,
+          `TIME:       ${targetSlip.time} (Offset ${targetSlip.offset})`,
+          `GPS:        ${targetSlip.gpsStatus}`,
+          `LAT/LON:    ${targetSlip.latText}, ${targetSlip.lonText}`,
+          `OS GRID:    ${targetSlip.gridText}`,
+          `CONTROL/TC: ${targetSlip.controlTc || 'N/A'}`,
+          `MARSHAL:    ${targetSlip.marshal || 'N/A'}`
         ].join('\n');
 
         const tempArea = document.createElement('textarea');
@@ -1227,14 +1309,14 @@
 
       el.btnExportCsv.addEventListener('click', () => {
         if (state.slips.length === 0) return;
-        const headers = ['Slip_Number', 'Control_Stage', 'Date', 'Rally_Time', 'Sync_Offset', 'Car_No', 'Marshal', 'GPS_Status', 'Latitude', 'Longitude', 'OS_Grid_Ref'];
+        const headers = ['Slip_Number', 'Car_Number', 'Date', 'Rally_Time', 'Sync_Offset', 'Control_TC', 'Marshal', 'GPS_Status', 'Latitude', 'Longitude', 'OS_Grid_Ref'];
         const rows = state.slips.map((s) => [
           pad3(s.number),
-          `"${(s.stage || '').replace(/"/g, '""')}"`,
+          `"${(s.carNo || s.stage || '').replace(/"/g, '""')}"`,
           `"${s.date}"`,
           s.time,
           `"${s.offset}"`,
-          `"${(s.carNo || '').replace(/"/g, '""')}"`,
+          `"${(s.controlTc || '').replace(/"/g, '""')}"`,
           `"${(s.marshal || '').replace(/"/g, '""')}"`,
           `"${s.gpsStatus}"`,
           s.rawLat || 'N/A',
@@ -1287,6 +1369,8 @@
       // 10. INITIALISE ON WINDOW LOAD
       // =========================================================================
       window.addEventListener('load', () => {
+        updateHeaderCarBadge();
+        updateSyncLockUI();
         el.offsetReadout.textContent = formatOffset(state.offsetMs);
         renderRollHistory();
         if (state.slips.length > 0) {
