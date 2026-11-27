@@ -6,7 +6,7 @@
   <title>Rally Master Clock & Thermal Receipt Printer</title>
   <!-- Tailwind CSS for responsive layout & utility styling -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Share Tech Mono / JetBrains Mono for authentic LED & thermal receipt typography -->
+  <!-- Google Fonts: Share Tech Mono & JetBrains Mono for authentic LED & thermal receipt typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@
       box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 30, 30, 0.08);
     }
 
-    /* Tactile Motorsport Buttons */
+    /* Tactile Motorsport Sync Buttons */
     .btn-sync {
       background: linear-gradient(180deg, #24242b 0%, #16161b 100%);
       border: 1px solid #363640;
@@ -74,17 +74,17 @@
       color: #ffffff;
     }
 
-    /* Giant Glove-Friendly Print Button */
+    /* Giant Glove-Friendly Sticky Print Button */
     .btn-print {
       background: linear-gradient(180deg, #e11d1d 0%, #990f0f 100%);
       border: 2px solid #ff4d4d;
-      box-shadow: 0 6px 0 #4d0606, 0 12px 28px rgba(225, 29, 29, 0.35);
+      box-shadow: 0 5px 0 #4d0606, 0 10px 24px rgba(225, 29, 29, 0.4);
       transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.15s ease;
       touch-action: manipulation;
     }
 
     .btn-print:active:not(:disabled), .btn-print.printing-active {
-      transform: translateY(4px);
+      transform: translateY(3px);
       box-shadow: 0 2px 0 #4d0606, 0 4px 12px rgba(225, 29, 29, 0.3);
     }
 
@@ -164,6 +164,32 @@
       border-top: 1.5px dashed #52525b;
     }
 
+    /* Inline Tap-to-Fill Receipt Inputs */
+    .receipt-inline-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dashed #52525b;
+      border-radius: 0;
+      color: #09090b;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 0 2px;
+      text-transform: uppercase;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .receipt-inline-input:focus {
+      outline: none;
+      background-color: rgba(24, 24, 27, 0.08);
+      border-bottom: 1.5px solid #09090b;
+    }
+
+    .receipt-inline-input::placeholder {
+      color: #a1a1aa;
+      font-weight: 500;
+    }
+
     /* Custom subtle scrollbar for roll history */
     ::-webkit-scrollbar {
       width: 6px;
@@ -180,8 +206,8 @@
 </head>
 <body class="antialiased selection:bg-red-600 selection:text-white">
 
-  <!-- Main Cockpit Wrapper -->
-  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-4">
+  <!-- Main Cockpit Wrapper (with bottom padding so sticky PRINT dock never hides content) -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-32 sm:pb-36 flex flex-col gap-4">
 
     <!-- Top Telemetry & Status Bar -->
     <header class="bg-[#121216] border border-[#24242c] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -218,7 +244,7 @@
     <!-- Main Two-Column Responsive Layout (Cockpit Clock Left, Thermal Printer Right) -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- LEFT COLUMN: Rally Clock, Sync Controls, GPS Telemetry & PRINT Trigger -->
+      <!-- LEFT COLUMN: Rally Clock, Sync Controls & GPS Telemetry -->
       <section class="lg:col-span-7 bg-[#121216] border border-[#24242c] rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-2xl">
 
         <!-- Control / Stage Header Input & Offset Indicator -->
@@ -227,7 +253,7 @@
             <label for="stageInput" class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1">
               Control / Stage Header (Printed on Slip)
             </label>
-            <input id="stageInput" type="text" maxlength="28" value="TC 01 — STAGE START"
+            <input id="stageInput" type="text" maxlength="28" value="TC 01"
               placeholder="e.g. TC 04 — SWEET LAMB"
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-red-500 focus:outline-none rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono font-bold text-zinc-100 uppercase tracking-wider" />
           </div>
@@ -300,21 +326,6 @@
           </div>
         </div>
 
-        <!-- LARGE PRINT BUTTON -->
-        <button id="btnPrint" type="button"
-          class="btn-print w-full rounded-2xl py-5 sm:py-6 px-6 flex flex-col items-center justify-center text-white cursor-pointer mt-1">
-          <div class="flex items-center gap-3">
-            <!-- Printer SVG Icon -->
-            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
-            </svg>
-            <span class="text-2xl sm:text-3xl font-extrabold tracking-wider uppercase">PRINT SLIP</span>
-          </div>
-          <span class="text-[11px] font-mono uppercase tracking-widest text-red-100/90 mt-1">
-            Stamps Consecutive #<span id="btnPrintNum">001</span> • Time • GPS Fix
-          </span>
-        </button>
-
       </section>
 
       <!-- RIGHT COLUMN: Coded Till-Receipt Feed & Paper Roll Log -->
@@ -345,7 +356,7 @@
             <div id="emptyReceiptState" class="w-full max-w-[320px] border-2 border-dashed border-zinc-800 rounded-xl p-6 text-center my-4">
               <div class="text-zinc-500 font-mono text-xs uppercase tracking-wider mb-1">Paper Roll Ready</div>
               <p class="text-zinc-400 text-xs leading-relaxed">
-                Press the red <strong class="text-zinc-200">PRINT SLIP</strong> button to issue Slip <strong class="text-red-400 font-mono">#001</strong> with the locked rally time and GPS coordinates.
+                Press the red <strong class="text-zinc-200">PRINT SLIP</strong> bar below to issue Slip <strong class="text-red-400 font-mono">#001</strong> with the locked rally time and GPS coordinates.
               </p>
             </div>
 
@@ -355,7 +366,7 @@
               <div class="text-center pb-2.5">
                 <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-600">OFFICIAL TIMING SLIP</div>
                 <div id="rcptStage" class="text-sm font-extrabold uppercase tracking-wide mt-0.5 text-zinc-900">
-                  TC 01 — STAGE START
+                  TC 01
                 </div>
                 <div id="rcptDate" class="text-[11px] text-zinc-600 mt-0.5">27 NOV 2026</div>
               </div>
@@ -371,9 +382,9 @@
               <div class="bg-zinc-900/5 border border-zinc-900/15 rounded px-2.5 py-2 my-2 text-center">
                 <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-600">RECORDED RALLY TIME</div>
                 <div id="rcptTime" class="text-2xl sm:text-[1.65rem] font-extrabold tracking-wider text-zinc-950 mt-0.5">
-                  13:49:00.0
+                  13:53:26.5
                 </div>
-                <div id="rcptOffsetNote" class="text-[10px] text-zinc-600 mt-0.5">SYNC OFFSET: +0.0s</div>
+                <div id="rcptOffsetNote" class="text-[10px] text-zinc-600 mt-0.5">SYNC OFFSET: +0.0 s</div>
               </div>
 
               <div class="receipt-divider my-2.5"></div>
@@ -382,33 +393,43 @@
               <div class="space-y-1 text-[11px]">
                 <div class="flex justify-between">
                   <span class="font-bold text-zinc-600">GPS STATUS:</span>
-                  <span id="rcptGpsStatus" class="font-bold text-zinc-900">LOCKED (±5m)</span>
+                  <span id="rcptGpsStatus" class="font-bold text-zinc-900">LOCKED (±3m)</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="font-bold text-zinc-600">LATITUDE:</span>
-                  <span id="rcptLat" class="font-bold text-zinc-900">52.48624° N</span>
+                  <span id="rcptLat" class="font-bold text-zinc-900">52.17930° N</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="font-bold text-zinc-600">LONGITUDE:</span>
-                  <span id="rcptLon" class="font-bold text-zinc-900">001.89040° W</span>
+                  <span id="rcptLon" class="font-bold text-zinc-900">004.12368° W</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="font-bold text-zinc-600">OS GRID REF:</span>
-                  <span id="rcptGrid" class="font-bold text-zinc-900">SP 075 876</span>
+                  <span id="rcptGrid" class="font-bold text-zinc-900">SN 548 556</span>
                 </div>
               </div>
 
               <div class="receipt-divider my-2.5"></div>
 
-              <!-- Optional Car / Crew Write-in Line & Procedural Barcode -->
+              <!-- Interactive Tap-to-Fill Car No. & Marshal Fields + Procedural Barcode -->
               <div class="pt-0.5">
-                <div class="flex justify-between items-end text-[10px] text-zinc-600 mb-2">
-                  <span>CAR NO: ________</span>
-                  <span>MARSHAL: ______</span>
+                <div class="flex justify-between items-center gap-2 text-[10px] text-zinc-700 mb-2.5">
+                  <label for="rcptCarInput" class="flex items-center gap-1 font-bold cursor-text">
+                    <span>CAR NO:</span>
+                    <input id="rcptCarInput" type="text" maxlength="8" inputmode="text" placeholder="______"
+                      aria-label="Tap to enter Car Number"
+                      class="receipt-inline-input w-14 text-center" />
+                  </label>
+                  <label for="rcptMarshalInput" class="flex items-center gap-1 font-bold cursor-text">
+                    <span>MARSHAL:</span>
+                    <input id="rcptMarshalInput" type="text" maxlength="8" placeholder="_____"
+                      aria-label="Tap to enter Marshal Initials"
+                      class="receipt-inline-input w-12 text-center" />
+                  </label>
                 </div>
                 <div id="rcptBarcode" class="w-full h-8 flex items-stretch justify-between gap-[1.5px] opacity-85" aria-hidden="true"></div>
                 <div id="rcptSerial" class="text-center text-[9px] tracking-[0.22em] text-zinc-500 mt-1">
-                  TC01-001-134900
+                  TC01-001-1353265
                 </div>
               </div>
             </article>
@@ -436,8 +457,29 @@
     </main>
   </div>
 
+  <!-- STICKY BOTTOM-DOCKED THUMB-READY PRINT BAR -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/90 px-3 sm:px-6 py-2.5 sm:py-3 shadow-[0_-10px_30px_rgba(0,0,0,0.85)]">
+    <div class="max-w-5xl mx-auto">
+      <button id="btnPrint" type="button"
+        class="btn-print w-full rounded-xl sm:rounded-2xl py-3.5 sm:py-4 px-5 flex items-center justify-between sm:justify-center gap-3 sm:gap-5 text-white cursor-pointer">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Printer SVG Icon -->
+          <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
+          </svg>
+          <span class="text-xl sm:text-2xl font-extrabold tracking-wider uppercase">
+            PRINT SLIP #<span id="btnPrintNum">001</span>
+          </span>
+        </div>
+        <span class="text-[10px] sm:text-xs font-mono uppercase tracking-widest bg-black/30 border border-white/20 px-2.5 py-1 rounded-lg text-red-100">
+          STAMP TIME &amp; GPS
+        </span>
+      </button>
+    </div>
+  </div>
+
   <!-- Non-blocking Toast Notification Banner -->
-  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+  <div id="toastBanner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
     <div id="toastMessage" class="bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs font-mono font-semibold px-4 py-2.5 rounded-full shadow-2xl">
       Copied to clipboard
     </div>
@@ -451,7 +493,7 @@
      * - Geolocation watcher + UK OS National Grid conversion
      * - Screen Wake Lock manager
      * - Web Audio API synthesised thermal printer sound
-     * - Consecutive receipt generator & localStorage roll persistence
+     * - Consecutive receipt generator, tap-to-fill Car No./Marshal & localStorage roll persistence
      */
     (function () {
       'use strict';
@@ -462,15 +504,18 @@
       const STORAGE_KEY_SLIPS = 'rally_clock_slips_v1';
       const STORAGE_KEY_OFFSET = 'rally_clock_offset_ms_v1';
       const STORAGE_KEY_STAGE = 'rally_clock_stage_v1';
+      const STORAGE_KEY_MARSHAL = 'rally_clock_marshal_v1';
 
       const state = {
         offsetMs: 0,
         slips: [],
+        activeSlipNumber: null,
+        defaultMarshal: '',
         soundEnabled: true,
         isPrintingCooldown: false,
         wakeLock: null,
         gps: {
-          status: 'acquiring', // 'acquiring' | 'locked' | 'cached' | 'unavailable'
+          status: 'acquiring', // 'acquiring' | 'locked' | 'unavailable'
           lat: null,
           lon: null,
           accuracy: null,
@@ -493,6 +538,10 @@
         const savedStage = localStorage.getItem(STORAGE_KEY_STAGE);
         if (savedStage) {
           document.getElementById('stageInput').value = savedStage;
+        }
+        const savedMarshal = localStorage.getItem(STORAGE_KEY_MARSHAL);
+        if (savedMarshal) {
+          state.defaultMarshal = savedMarshal;
         }
       } catch (err) {
         console.warn('Local storage unavailable:', err);
@@ -535,6 +584,8 @@
         rcptLat: document.getElementById('rcptLat'),
         rcptLon: document.getElementById('rcptLon'),
         rcptGrid: document.getElementById('rcptGrid'),
+        rcptCarInput: document.getElementById('rcptCarInput'),
+        rcptMarshalInput: document.getElementById('rcptMarshalInput'),
         rcptBarcode: document.getElementById('rcptBarcode'),
         rcptSerial: document.getElementById('rcptSerial'),
         rollCount: document.getElementById('rollCount'),
@@ -605,7 +656,6 @@
           const now = audioCtx.currentTime;
           const duration = 0.34;
 
-          // Mechanical stepper motor buzz (sawtooth + bandpass filter)
           const osc = audioCtx.createOscillator();
           const filter = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
@@ -670,13 +720,11 @@
         el.dateReadout.textContent = formatRallyDate(now);
       }
 
-      // Smooth 30fps+ animation loop for crisp tenths & zero drift
       function clockTick() {
         renderClockFrame();
         requestAnimationFrame(clockTick);
       }
 
-      // Press-and-Hold Sync Handler (1s single tap, accelerating repeat when held)
       function bindSyncButton(buttonEl, direction) {
         let holdTimeout = null;
         let repeatInterval = null;
@@ -699,11 +747,9 @@
           stopHold();
 
           buttonEl.classList.add('is-pressed');
-          // Immediate 1-second step on initial press
           adjustOffset(direction * 1000);
           holdStartTime = performance.now();
 
-          // After 360ms, begin continuous accelerated stepping
           holdTimeout = setTimeout(() => {
             isHolding = true;
             el.holdIndicator.classList.remove('opacity-0');
@@ -711,7 +757,6 @@
             repeatInterval = setInterval(() => {
               if (!isHolding) return;
               const heldDuration = performance.now() - holdStartTime;
-              // Accelerate step size the longer the button is held
               let stepSeconds = 1;
               if (heldDuration > 3200) {
                 stepSeconds = 10;
@@ -754,7 +799,6 @@
       // =========================================================================
       // 6. GPS LOCATION & UK OS NATIONAL GRID CONVERSION
       // =========================================================================
-      // Approximate WGS84 to OSGB36 National Grid Reference (valid across Great Britain)
       function latLonToOSGrid(lat, lon) {
         if (lat < 49.5 || lat > 61.0 || lon < -8.5 || lon > 2.0) {
           return 'OUTSIDE UK GRID';
@@ -762,7 +806,6 @@
         const phi = (lat * Math.PI) / 180;
         const lambda = (lon * Math.PI) / 180;
 
-        // Airy 1830 major & minor semi-axes
         const a = 6377563.396;
         const b = 6356256.909;
         const F0 = 0.9996012717;
@@ -953,7 +996,6 @@
         }
       });
 
-      // Re-acquire Wake Lock automatically when returning to the browser tab
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && !state.wakeLock) {
           requestScreenWakeLock(true);
@@ -961,7 +1003,7 @@
       });
 
       // =========================================================================
-      // 8. RECEIPT RENDERING, BARCODE GENERATION & ROLL MANAGEMENT
+      // 8. RECEIPT RENDERING, TAP-TO-FILL CAR/MARSHAL & ROLL MANAGEMENT
       // =========================================================================
       function renderBarcode(seedString) {
         el.rcptBarcode.innerHTML = '';
@@ -981,13 +1023,18 @@
         }
       }
 
+      function getSlipByNumber(num) {
+        return state.slips.find((s) => s.number === num) || null;
+      }
+
       function displaySlipOnReceipt(slip, animate = false) {
+        state.activeSlipNumber = slip.number;
         el.emptyReceiptState.classList.add('hidden');
         el.activeReceipt.classList.remove('hidden');
 
         if (animate) {
           el.activeReceipt.classList.remove('animate-feed');
-          void el.activeReceipt.offsetWidth; // Force reflow to restart animation
+          void el.activeReceipt.offsetWidth;
           el.activeReceipt.classList.add('animate-feed');
         }
 
@@ -1001,6 +1048,10 @@
         el.rcptLon.textContent = slip.lonText;
         el.rcptGrid.textContent = slip.gridText;
 
+        // Populate tap-to-fill Car No. & Marshal fields
+        el.rcptCarInput.value = slip.carNo || '';
+        el.rcptMarshalInput.value = slip.marshal || '';
+
         const cleanSerial = `${(slip.stage || 'TC').replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase()}-${pad3(slip.number)}-${slip.time.replace(/[^0-9]/g, '')}`;
         el.rcptSerial.textContent = cleanSerial;
         renderBarcode(cleanSerial);
@@ -1009,40 +1060,79 @@
         el.btnExportCsv.disabled = false;
       }
 
-      function renderRollHistory() {
+      // Live-save Car No. when tapped and edited directly on the thermal receipt
+      el.rcptCarInput.addEventListener('input', () => {
+        if (state.activeSlipNumber === null) return;
+        const slip = getSlipByNumber(state.activeSlipNumber);
+        if (slip) {
+          slip.carNo = el.rcptCarInput.value.toUpperCase();
+          saveSlipsToStorage();
+          renderRollHistoryListOnly();
+        }
+      });
+
+      // Live-save Marshal Initials when tapped and edited directly on the thermal receipt
+      el.rcptMarshalInput.addEventListener('input', () => {
+        if (state.activeSlipNumber === null) return;
+        const slip = getSlipByNumber(state.activeSlipNumber);
+        if (slip) {
+          slip.marshal = el.rcptMarshalInput.value.toUpperCase();
+          state.defaultMarshal = slip.marshal;
+          try {
+            localStorage.setItem(STORAGE_KEY_MARSHAL, state.defaultMarshal);
+          } catch (e) {}
+          saveSlipsToStorage();
+        }
+      });
+
+      function renderRollHistoryListOnly() {
         el.rollCount.textContent = String(state.slips.length);
         updateNextSlipBadges();
 
         if (state.slips.length === 0) {
           el.rollHistoryList.innerHTML = '<div class="text-xs text-zinc-500 italic py-2">No slips printed yet.</div>';
-          el.activeReceipt.classList.add('hidden');
-          el.emptyReceiptState.classList.remove('hidden');
-          el.btnCopyLatest.disabled = true;
-          el.btnExportCsv.disabled = true;
           return;
         }
 
-        // Show newest slips at top of history list
         el.rollHistoryList.innerHTML = '';
         const reversed = [...state.slips].reverse();
         reversed.forEach((slip) => {
+          const isSelected = slip.number === state.activeSlipNumber;
           const item = document.createElement('button');
           item.type = 'button';
-          item.className = 'w-full text-left bg-zinc-950 hover:bg-zinc-900 border border-zinc-800/90 hover:border-zinc-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2 transition';
+          item.className = `w-full text-left ${isSelected ? 'bg-zinc-900 border-red-500/60' : 'bg-zinc-950 hover:bg-zinc-900 border-zinc-800/90 hover:border-zinc-700'} border rounded-lg px-3 py-2 flex items-center justify-between gap-2 transition`;
+
+          const carBadge = slip.carNo
+            ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] font-mono font-bold text-amber-300 shrink-0">CAR ${slip.carNo}</span>`
+            : '';
+
           item.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
               <span class="font-mono font-extrabold text-xs text-red-500 shrink-0">#${pad3(slip.number)}</span>
               <span class="font-mono font-bold text-xs text-zinc-100 shrink-0">${slip.time}</span>
+              ${carBadge}
               <span class="text-[11px] text-zinc-400 truncate">${slip.gridText}</span>
             </div>
             <span class="text-[10px] font-mono text-zinc-500 shrink-0">VIEW</span>
           `;
           item.addEventListener('click', () => {
             displaySlipOnReceipt(slip, true);
+            renderRollHistoryListOnly();
             showToast(`Viewing Slip #${pad3(slip.number)}`);
           });
           el.rollHistoryList.appendChild(item);
         });
+      }
+
+      function renderRollHistory() {
+        renderRollHistoryListOnly();
+        if (state.slips.length === 0) {
+          state.activeSlipNumber = null;
+          el.activeReceipt.classList.add('hidden');
+          el.emptyReceiptState.classList.remove('hidden');
+          el.btnCopyLatest.disabled = true;
+          el.btnExportCsv.disabled = true;
+        }
       }
 
       function saveSlipsToStorage() {
@@ -1051,16 +1141,14 @@
         } catch (e) {}
       }
 
-      // PRINT BUTTON ACTION
+      // STICKY PRINT BUTTON ACTION
       el.btnPrint.addEventListener('click', () => {
         if (state.isPrintingCooldown) return;
 
-        // Ensure wake lock is active on user gesture if not yet granted
         if (!state.wakeLock && 'wakeLock' in navigator) {
           requestScreenWakeLock(true);
         }
 
-        // Debounce lockout (450ms) to prevent double-printing over bumps
         state.isPrintingCooldown = true;
         el.btnPrint.disabled = true;
         el.btnPrint.classList.add('printing-active');
@@ -1085,7 +1173,9 @@
           lonText: hasGps ? formatLon(state.gps.lon) : 'UNAVAILABLE',
           gridText: hasGps ? latLonToOSGrid(state.gps.lat, state.gps.lon) : 'NO FIX',
           rawLat: hasGps ? state.gps.lat.toFixed(6) : '',
-          rawLon: hasGps ? state.gps.lon.toFixed(6) : ''
+          rawLon: hasGps ? state.gps.lon.toFixed(6) : '',
+          carNo: '',
+          marshal: state.defaultMarshal || ''
         };
 
         state.slips.push(slip);
@@ -1106,8 +1196,7 @@
       // =========================================================================
       el.btnCopyLatest.addEventListener('click', () => {
         if (state.slips.length === 0) return;
-        const slipNumText = el.rcptNumber.textContent;
-        const targetSlip = state.slips.find((s) => `#${pad3(s.number)}` === slipNumText) || state.slips[state.slips.length - 1];
+        const targetSlip = getSlipByNumber(state.activeSlipNumber) || state.slips[state.slips.length - 1];
 
         const formattedText = [
           `OFFICIAL TIMING SLIP — ${targetSlip.stage}`,
@@ -1116,7 +1205,9 @@
           `TIME:    ${targetSlip.time} (Offset ${targetSlip.offset})`,
           `GPS:     ${targetSlip.gpsStatus}`,
           `LAT/LON: ${targetSlip.latText}, ${targetSlip.lonText}`,
-          `OS GRID: ${targetSlip.gridText}`
+          `OS GRID: ${targetSlip.gridText}`,
+          `CAR NO:  ${targetSlip.carNo || 'N/A'}`,
+          `MARSHAL: ${targetSlip.marshal || 'N/A'}`
         ].join('\n');
 
         const tempArea = document.createElement('textarea');
@@ -1136,13 +1227,15 @@
 
       el.btnExportCsv.addEventListener('click', () => {
         if (state.slips.length === 0) return;
-        const headers = ['Slip_Number', 'Control_Stage', 'Date', 'Rally_Time', 'Sync_Offset', 'GPS_Status', 'Latitude', 'Longitude', 'OS_Grid_Ref'];
+        const headers = ['Slip_Number', 'Control_Stage', 'Date', 'Rally_Time', 'Sync_Offset', 'Car_No', 'Marshal', 'GPS_Status', 'Latitude', 'Longitude', 'OS_Grid_Ref'];
         const rows = state.slips.map((s) => [
           pad3(s.number),
           `"${(s.stage || '').replace(/"/g, '""')}"`,
           `"${s.date}"`,
           s.time,
           `"${s.offset}"`,
+          `"${(s.carNo || '').replace(/"/g, '""')}"`,
+          `"${(s.marshal || '').replace(/"/g, '""')}"`,
           `"${s.gpsStatus}"`,
           s.rawLat || 'N/A',
           s.rawLon || 'N/A',
@@ -1198,6 +1291,7 @@
         renderRollHistory();
         if (state.slips.length > 0) {
           displaySlipOnReceipt(state.slips[state.slips.length - 1], false);
+          renderRollHistoryListOnly();
         }
         startGpsWatcher();
         requestScreenWakeLock(true);
