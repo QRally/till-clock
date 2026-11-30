@@ -1,2551 +1,1200 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-theme="night">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rally Master Clock &amp; Thermal Receipt Printer</title>
-  <meta name="description" content="Offline-ready rally stage master clock with ±1s rapid sync, WGS84-to-OSGB36 GPS grid conversion, and thermal timing receipt printer." />
-  <meta property="og:title" content="Rally Master Clock &amp; Thermal Receipt Printer" />
-  <meta property="og:description" content="Offline-ready rally stage master clock with ±1s rapid sync, WGS84-to-OSGB36 GPS grid conversion, and thermal timing receipt printer." />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg-cockpit: #09090b;
-      --panel-bg: #121216;
-      --panel-border: #24242c;
-      --zinc-950: #09090b;
-      --zinc-900: #18181b;
-      --zinc-800: #27272a;
-      --zinc-700: #3f3f46;
-      --zinc-600: #52525b;
-      --zinc-500: #71717a;
-      --zinc-400: #a1a1aa;
-      --zinc-300: #d4d4d8;
-      --zinc-200: #e4e4e7;
-      --zinc-100: #f4f4f5;
-      --led-red: #ff1e1e;
-      --red-500: #ef4444;
-      --red-400: #f87171;
-      --emerald-400: #34d399;
-      --amber-400: #fbbf24;
-      --amber-300: #fcd34d;
-      --led-glow: 0 0 14px rgba(255, 30, 30, 0.72), 0 0 34px rgba(255, 30, 30, 0.35);
-      --paper-bg: #f7f7f2;
-      --paper-ink: #161618;
-      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-led: 'Share Tech Mono', 'JetBrains Mono', ui-monospace, monospace;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      line-height: 1.5;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      background-color: var(--bg-cockpit);
-      color: var(--zinc-200);
-      font-family: var(--font-sans);
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    ::selection {
-      background: #dc2626;
-      color: #ffffff;
-    }
-
-    button {
-      font-family: inherit;
-      color: inherit;
-      cursor: pointer;
-    }
-
-    input, textarea {
-      font-family: inherit;
-      user-select: text;
-    }
-
-    .no-select {
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Layout Shell */
-    .cockpit-wrap {
-      max-width: 64rem;
-      margin: 0 auto;
-      padding: 0.75rem 0.75rem 8rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    @media (min-width: 640px) {
-      .cockpit-wrap {
-        padding: 1.25rem 1.5rem 9rem;
-      }
-    }
-
-    /* Top Telemetry Header */
-    .top-bar {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 0.75rem;
-      padding: 0.625rem 0.875rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-    }
-
-    .brand-pulse {
-      width: 0.625rem;
-      height: 0.625rem;
-      border-radius: 9999px;
-      background: #dc2626;
-      box-shadow: 0 0 10px #ff1e1e;
-      animation: pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--zinc-200);
-    }
-
-    @media (min-width: 640px) {
-      .brand-title {
-        font-size: 0.875rem;
-      }
-    }
-
-    .brand-car {
-      color: var(--red-500);
-      font-family: var(--font-mono);
-    }
-
-    .status-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.25rem 0.625rem;
-      border-radius: 0.5rem;
-      background: var(--zinc-900);
-      border: 1px solid var(--zinc-800);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .pill-btn:hover {
-      border-color: var(--zinc-700);
-    }
-
-    .pill-btn--amber { color: var(--amber-400); }
-    .pill-btn--amber-border { color: var(--amber-400); border-color: rgba(146, 64, 14, 0.7); }
-    .pill-btn--emerald { color: var(--emerald-400); border-color: rgba(6, 95, 70, 0.7); }
-    .pill-btn--red { color: var(--red-400); border-color: rgba(127, 29, 29, 0.7); }
-    .pill-btn--muted { color: var(--zinc-500); }
-    .pill-btn--neutral { color: var(--zinc-300); }
-
-    .status-dot {
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 9999px;
-      flex-shrink: 0;
-    }
-
-    .dot-amber { background: var(--amber-400); }
-    .dot-emerald { background: var(--emerald-400); }
-    .dot-red { background: var(--red-500); }
-    .dot-zinc { background: var(--zinc-500); }
-    .dot-ping { animation: pingDot 1.3s cubic-bezier(0, 0, 0.2, 1) infinite; }
-
-    @keyframes pingDot {
-      0% { transform: scale(1); opacity: 1; }
-      75%, 100% { transform: scale(1.8); opacity: 0; }
-    }
-
-    /* Main Responsive 2-Column Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1rem;
-      align-items: start;
-    }
-
-    @media (min-width: 1024px) {
-      .main-grid {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-      }
-      .col-clock { grid-column: span 7 / span 7; }
-      .col-printer { grid-column: span 5 / span 5; }
-    }
-
-    .panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--panel-border);
-      border-radius: 1rem;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    @media (min-width: 640px) {
-      .panel {
-        padding: 1.25rem;
-      }
-    }
-
-    .panel--shadow {
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
-    }
-
-    .col-printer {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    /* Car Input & Sync Controls */
-    .controls-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--zinc-400);
-      margin-bottom: 0.25rem;
-    }
-
-    .car-input {
-      width: 100%;
-      background: var(--zinc-950);
-      border: 1px solid var(--zinc-800);
-      border-radius: 0.75rem;
-      padding: 0.625rem 0.875rem;
-      font-family: var(--font-mono);
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--zinc-100);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    @media (min-width: 640px) {
-      .car-input {
-        font-size: 1.125rem;
-      }
-    }
-
-    .car-input:focus {
-      border-color: var(--red-500);
-    }
-
-    .sync-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .offset-box {
-      padding: 0.375rem 0.75rem;
-      border-radius: 0.5rem;
-      background: var(--zinc-950);
-      border: 1px solid var(--zinc-800);
-    }
-
-    .offset-caption {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--zinc-500);
-      font-weight: 700;
-    }
-
-    .offset-value {
-      font-size: 0.75rem;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      color: var(--red-400);
-    }
-
-    .sync-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .ctrl-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.5rem;
-      background: var(--zinc-900);
-      border: 1px solid var(--zinc-700);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--zinc-200);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .ctrl-btn:hover:not(:disabled) {
-      background: var(--zinc-800);
-    }
-
-    .ctrl-btn:disabled {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .ctrl-btn--locked {
-      background: rgba(69, 26, 3, 0.7);
-      border-color: rgba(245, 158, 11, 0.8);
-      color: var(--amber-300);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
-    }
-
-    /* LED Clock Bezel */
-    .led-bezel {
-      background: radial-gradient(circle at 50% 45%, #190707 0%, #070709 85%);
-      border: 2px solid #2a1212;
-      border-radius: 1rem;
-      padding: 1.25rem 0.75rem;
-      box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 30, 30, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    @media (min-width: 640px) {
-      .led-bezel {
-        padding: 1.75rem 0.75rem;
-      }
-    }
-
-    .led-meta {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 0.5rem;
-      margin-bottom: 0.25rem;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(153, 27, 27, 0.95);
-    }
-
-    .led-meta strong {
-      color: var(--red-500);
-    }
-
-    .led-digits-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      width: 100%;
-    }
-
-    .led-display {
-      font-family: var(--font-led);
-      color: var(--led-red);
-      text-shadow: var(--led-glow);
-      letter-spacing: 0.03em;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .led-main {
-      font-size: 3.4rem;
-    }
-
-    .led-tenths {
-      font-size: 1.5rem;
-      margin-left: 0.375rem;
-      opacity: 0.9;
-    }
-
-    @media (min-width: 640px) {
-      .led-main { font-size: 5rem; }
-      .led-tenths { font-size: 2.25rem; }
-    }
-
-    @media (min-width: 768px) {
-      .led-main { font-size: 5.5rem; }
-    }
-
-    .hold-indicator {
-      height: 1rem;
-      margin-top: 0.375rem;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--red-400);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .hold-indicator.is-visible {
-      opacity: 1;
-    }
-
-    /* Tactile Motorsport Sync Buttons */
-    .sync-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-
-    .btn-sync {
-      background: linear-gradient(180deg, #24242b 0%, #16161b 100%);
-      border: 1px solid #363640;
-      border-radius: 0.75rem;
-      padding: 0.875rem 1rem;
-      box-shadow: 0 4px 0 #0c0c0f, 0 6px 14px rgba(0, 0, 0, 0.6);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--zinc-100);
-      transition: transform 0.06s ease, box-shadow 0.06s ease, border-color 0.15s ease;
-      touch-action: manipulation;
-    }
-
-    @media (min-width: 640px) {
-      .btn-sync {
-        padding: 1rem;
-      }
-    }
-
-    .btn-sync:active, .btn-sync.is-pressed {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #0c0c0f, 0 2px 6px rgba(0, 0, 0, 0.6);
-      border-color: var(--led-red);
-      color: #ffffff;
-    }
-
-    .btn-sync:disabled, .btn-sync.is-locked {
-      opacity: 0.35;
-      pointer-events: none;
-      box-shadow: none;
-      transform: none;
-    }
-
-    .btn-sync-main {
-      font-family: var(--font-mono);
-      font-size: 1.5rem;
-      font-weight: 800;
-      line-height: 1;
-      color: var(--red-500);
-    }
-
-    @media (min-width: 640px) {
-      .btn-sync-main { font-size: 1.875rem; }
-    }
-
-    .btn-sync-sub {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--zinc-400);
-      margin-top: 0.25rem;
-      font-weight: 600;
-    }
-
-    /* GPS Telemetry Strip */
-    .gps-strip {
-      background: rgba(9, 9, 11, 0.9);
-      border: 1px solid rgba(39, 39, 42, 0.9);
-      border-radius: 0.75rem;
-      padding: 0.75rem;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-    }
-
-    .gps-cell-wide {
-      grid-column: span 2 / span 2;
-      border-top: 1px solid rgba(39, 39, 42, 0.8);
-      padding-top: 0.375rem;
-    }
-
-    @media (min-width: 640px) {
-      .gps-strip {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      .gps-cell-wide {
-        grid-column: span 1 / span 1;
-        border-top: none;
-        padding-top: 0;
-      }
-    }
-
-    .gps-label {
-      font-family: var(--font-sans);
-      font-size: 9px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--zinc-500);
-    }
-
-    .gps-val {
-      color: var(--zinc-200);
-      font-weight: 700;
-      margin-top: 0.125rem;
-    }
-
-    .gps-val--muted {
-      color: var(--zinc-300);
-    }
-
-    /* Thermal Printer Feed Card */
-    .printer-card {
-      align-items: center;
-      gap: 0;
-    }
-
-    .printer-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-      gap: 0.5rem;
-    }
-
-    .section-heading {
-      margin: 0;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--zinc-300);
-    }
-
-    .printer-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.375rem;
-    }
-
-    .mini-btn {
-      padding: 0.25rem 0.625rem;
-      border-radius: 0.5rem;
-      background: var(--zinc-900);
-      border: 1px solid var(--zinc-700);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--zinc-200);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .mini-btn:hover:not(:disabled) {
-      background: var(--zinc-800);
-    }
-
-    .mini-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .mini-btn--danger {
-      border-color: var(--zinc-800);
-      color: var(--zinc-400);
-      font-weight: 700;
-    }
-
-    .mini-btn--danger:hover:not(:disabled) {
-      background: rgba(69, 10, 10, 0.6);
-      border-color: #991b1b;
-      color: #fca5a5;
-    }
-
-    .mini-btn--confirm {
-      background: #7f1d1d !important;
-      color: #ffffff !important;
-      border-color: var(--red-500) !important;
-    }
-
-    .printer-slot {
-      width: 100%;
-      height: 1rem;
-      border-radius: 9999px;
-      margin-bottom: 0.25rem;
-      position: relative;
-      z-index: 10;
-      background: linear-gradient(180deg, #050507 0%, #18181d 100%);
-      border: 1px solid #2d2d36;
-      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.95);
-    }
-
-    .receipt-viewport {
-      width: 100%;
-      padding: 0.75rem 0.5rem 1rem;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 290px;
-    }
-
-    @media (min-width: 640px) {
-      .receipt-viewport {
-        padding: 0.75rem 1rem 1rem;
-      }
-    }
-
-    .empty-receipt {
-      width: 100%;
-      max-width: 320px;
-      border: 2px dashed var(--zinc-800);
-      border-radius: 0.75rem;
-      padding: 1.5rem;
-      text-align: center;
-      margin: 1rem 0;
-    }
-
-    .empty-title {
-      color: var(--zinc-500);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.25rem;
-    }
-
-    .empty-copy {
-      color: var(--zinc-400);
-      font-size: 0.75rem;
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    /* Realistic Till Receipt Paper with Serrated Edges */
-    .receipt-paper {
-      width: 100%;
-      max-width: 330px;
-      padding: 1.25rem;
-      font-size: 0.75rem;
-      line-height: 1.375;
-      background-color: var(--paper-bg);
-      background-image:
-        radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 0),
-        linear-gradient(180deg, rgba(0, 0, 0, 0.04) 0%, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0) 92%, rgba(0, 0, 0, 0.05) 100%);
-      background-size: 14px 14px, 100% 100%;
-      color: var(--paper-ink);
-      font-family: var(--font-mono);
-      position: relative;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.75);
-      contain: layout style;
-      user-select: text;
-    }
-
-    .receipt-paper::before,
-    .receipt-paper::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 10px;
-      background-size: 16px 10px;
-      background-repeat: repeat-x;
-      pointer-events: none;
-    }
-
-    .receipt-paper::before {
-      top: -10px;
-      background-image: linear-gradient(135deg, transparent 50%, var(--paper-bg) 50%),
-                        linear-gradient(225deg, transparent 50%, var(--paper-bg) 50%);
-      background-position: 0 0, 8px 0;
-    }
-
-    .receipt-paper::after {
-      bottom: -10px;
-      background-image: linear-gradient(45deg, transparent 50%, var(--paper-bg) 50%),
-                        linear-gradient(315deg, transparent 50%, var(--paper-bg) 50%);
-      background-position: 0 0, 8px 0;
-    }
-
-    @keyframes feedReceipt {
-      0% {
-        opacity: 0.2;
-        transform: translateY(-38px) scaleY(0.92);
-      }
-      65% {
-        opacity: 1;
-        transform: translateY(3px) scaleY(1);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scaleY(1);
-      }
-    }
-
-    .animate-feed {
-      will-change: transform, opacity;
-      animation: feedReceipt 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .rcpt-head {
-      text-align: center;
-      padding-bottom: 0.625rem;
-    }
-
-    .rcpt-kicker {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--zinc-600);
-    }
-
-    .rcpt-car {
-      font-size: 1rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-top: 0.125rem;
-      color: #09090b;
-    }
-
-    .rcpt-date {
-      font-size: 11px;
-      color: var(--zinc-600);
-      margin-top: 0.125rem;
-    }
-
-    .receipt-divider {
-      border-top: 1.5px dashed var(--zinc-600);
-      margin: 0.55rem 0;
-    }
-
-    .rcpt-num-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 0.5rem 0;
-    }
-
-    .rcpt-num-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--zinc-600);
-    }
-
-    .rcpt-num-val {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: #09090b;
-    }
-
-    .rcpt-time-box {
-      background: rgba(24, 24, 27, 0.05);
-      border: 1px solid rgba(24, 24, 27, 0.15);
-      border-radius: 0.25rem;
-      padding: 0.5rem 0.625rem;
-      margin: 0.5rem 0;
-      text-align: center;
-    }
-
-    .rcpt-time-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--zinc-600);
-    }
-
-    .rcpt-time-val {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #09090b;
-      margin-top: 0.125rem;
-    }
-
-    @media (min-width: 640px) {
-      .rcpt-time-val { font-size: 1.65rem; }
-    }
-
-    .rcpt-offset-note {
-      font-size: 10px;
-      color: var(--zinc-600);
-      margin-top: 0.125rem;
-    }
-
-    .rcpt-gps-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      font-size: 11px;
-    }
-
-    .rcpt-gps-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .rcpt-gps-key {
-      font-weight: 700;
-      color: var(--zinc-600);
-    }
-
-    .rcpt-gps-val {
-      font-weight: 700;
-      color: var(--zinc-900);
-      text-align: right;
-    }
-
-    .rcpt-fields-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 10px;
-      color: var(--zinc-700);
-      margin-bottom: 0.625rem;
-    }
-
-    .rcpt-inline-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-weight: 700;
-      cursor: text;
-    }
-
-    .receipt-inline-input {
-      background: transparent;
-      border: none;
-      border-bottom: 1.5px dashed var(--zinc-600);
-      border-radius: 0;
-      color: #09090b;
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 12px;
-      padding: 0 2px;
-      text-align: center;
-      text-transform: uppercase;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .receipt-inline-input--tc { width: 4rem; }
-    .receipt-inline-input--marshal { width: 3rem; }
-
-    .receipt-inline-input:focus {
-      outline: none;
-      background-color: rgba(24, 24, 27, 0.08);
-      border-bottom: 1.5px solid #09090b;
-    }
-
-    .receipt-inline-input::placeholder {
-      color: var(--zinc-400);
-      font-weight: 500;
-    }
-
-    .rcpt-barcode-svg {
-      width: 100%;
-      height: 2rem;
-      display: block;
-      opacity: 0.88;
-    }
-
-    .rcpt-serial {
-      text-align: center;
-      font-size: 9px;
-      letter-spacing: 0.22em;
-      color: var(--zinc-500);
-      margin-top: 0.25rem;
-    }
-
-    /* Roll History List */
-    .history-panel {
-      gap: 0.625rem;
-    }
-
-    .history-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .history-list {
-      max-height: 12rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.375rem;
-      padding-right: 0.25rem;
-    }
-
-    .history-empty {
-      font-size: 0.75rem;
-      color: var(--zinc-500);
-      font-style: italic;
-      padding: 0.5rem 0;
-    }
-
-    .history-item {
-      width: 100%;
-      text-align: left;
-      background: var(--zinc-950);
-      border: 1px solid rgba(39, 39, 42, 0.9);
-      border-radius: 0.5rem;
-      padding: 0.5rem 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .history-item:hover {
-      background: var(--zinc-900);
-      border-color: var(--zinc-700);
-    }
-
-    .history-item.is-selected {
-      background: var(--zinc-900);
-      border-color: rgba(239, 68, 68, 0.6);
-    }
-
-    .history-item-left {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-width: 0;
-    }
-
-    .history-num {
-      font-family: var(--font-mono);
-      font-weight: 800;
-      font-size: 0.75rem;
-      color: var(--red-500);
-      flex-shrink: 0;
-    }
-
-    .history-time {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.75rem;
-      color: var(--zinc-100);
-      flex-shrink: 0;
-    }
-
-    .history-car {
-      padding: 0.125rem 0.375rem;
-      border-radius: 0.25rem;
-      background: var(--zinc-800);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--amber-300);
-      flex-shrink: 0;
-    }
-
-    .history-grid {
-      font-size: 11px;
-      color: var(--zinc-400);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .history-view {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--zinc-500);
-      flex-shrink: 0;
-    }
-
-    /* Sticky Bottom Print Dock */
-    .sticky-dock {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      background: rgba(9, 9, 11, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(39, 39, 42, 0.9);
-      padding: 0.625rem 0.75rem;
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
-    }
-
-    @media (min-width: 640px) {
-      .sticky-dock {
-        padding: 0.75rem 1.5rem;
-      }
-    }
-
-    .sticky-dock-inner {
-      max-width: 64rem;
-      margin: 0 auto;
-    }
-
-    .btn-print {
-      width: 100%;
-      border-radius: 0.75rem;
-      padding: 0.875rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      color: #ffffff;
-      background: linear-gradient(180deg, #e11d1d 0%, #990f0f 100%);
-      border: 2px solid #ff4d4d;
-      box-shadow: 0 5px 0 #4d0606, 0 10px 24px rgba(225, 29, 29, 0.4);
-      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.15s ease;
-      touch-action: manipulation;
-    }
-
-    @media (min-width: 640px) {
-      .btn-print {
-        border-radius: 1rem;
-        padding: 1rem 1.25rem;
-        justify-content: center;
-        gap: 1.25rem;
-      }
-    }
-
-    .btn-print:active:not(:disabled), .btn-print.printing-active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #4d0606, 0 4px 12px rgba(225, 29, 29, 0.3);
-    }
-
-    .btn-print:disabled {
-      filter: grayscale(0.45) brightness(0.75);
-      cursor: not-allowed;
-    }
-
-    .btn-print-left {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-    }
-
-    @media (min-width: 640px) {
-      .btn-print-left { gap: 0.75rem; }
-    }
-
-    .print-icon {
-      width: 1.5rem;
-      height: 1.5rem;
-      flex-shrink: 0;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
-    }
-
-    @media (min-width: 640px) {
-      .print-icon { width: 1.75rem; height: 1.75rem; }
-    }
-
-    .btn-print-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    @media (min-width: 640px) {
-      .btn-print-title { font-size: 1.5rem; }
-    }
-
-    .btn-print-badge {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 0.25rem 0.625rem;
-      border-radius: 0.5rem;
-      color: #fee2e2;
-    }
-
-    @media (min-width: 640px) {
-      .btn-print-badge { font-size: 0.75rem; }
-    }
-
-    /* Non-blocking Toast Banner */
-    .toast-banner {
-      position: fixed;
-      bottom: 6rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .toast-banner.is-visible {
-      opacity: 1;
-    }
-
-    .toast-msg {
-      background: var(--zinc-900);
-      border: 1px solid var(--zinc-700);
-      color: var(--zinc-100);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.625rem 1rem;
-      border-radius: 9999px;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.75);
-      white-space: nowrap;
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #101014;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2e2e38;
-      border-radius: 9999px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#09090b" id="metaTheme" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Rally Master Clock</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<!-- Page size for window.print(); rewritten by JS when paper width changes -->
+<style id="pageSizeStyle">@page{size:58mm auto;margin:0}</style>
+
+<style>
+  /* ============================================================
+     THEME TOKENS  (night = default, day = high-contrast sunlight)
+     No external fonts / CDNs: everything works offline.
+     ============================================================ */
+  :root{
+    --bg:#09090b; --panel:#121216; --panel-2:#0b0b0e; --border:#2a2a33;
+    --text:#e8e8ec; --muted:#a3a3ad; --accent:#ff3b3b;
+    --led:#ff1e1e; --led-glow:0 0 14px rgba(255,30,30,.72),0 0 34px rgba(255,30,30,.35);
+    --bezel-bg:radial-gradient(circle at 50% 45%,#190707 0%,#070709 85%); --bezel-border:#3a1616; --led-dim:#7a2424;
+    --btn-top:#26262e; --btn-bot:#16161b; --btn-border:#3a3a45; --btn-shadow:#0c0c0f;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --paper:#f7f7f2; --ink:#161618;
+    --mono:'Share Tech Mono','JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  :root[data-theme="day"]{
+    --bg:#f1f0ea; --panel:#ffffff; --panel-2:#f6f6f1; --border:#111;
+    --text:#0b0b0d; --muted:#2e2e35; --accent:#b00000;
+    --led:#b00000; --led-glow:none;
+    --bezel-bg:#ffffff; --bezel-border:#111; --led-dim:#5b0000;
+    --btn-top:#ecece6; --btn-bot:#dcdcd4; --btn-border:#111; --btn-shadow:#8a8a80;
+    --ok:#036a3a; --warn:#8a5200; --bad:#a00000;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.35;min-height:100vh;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+  input,textarea{-webkit-user-select:text;user-select:text}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  :focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+  .hidden{display:none!important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  .wrap{max-width:1040px;margin:0 auto;padding:12px 12px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .layout{display:grid;gap:14px;grid-template-columns:1fr;align-items:start}
+  @media(min-width:1000px){.layout{grid-template-columns:7fr 5fr}}
+  .col{display:flex;flex-direction:column;gap:14px}
+
+  .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .val{font-family:var(--mono);font-weight:700;font-size:15px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .between{justify-content:space-between}
+
+  /* Header + pills */
+  header.top{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  header.top h1{margin:0;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);flex:none}
+  .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);font:700 12px var(--mono);color:var(--text)}
+  .pill i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+  .pill[data-state="ok"]{color:var(--ok);border-color:var(--ok)} .pill[data-state="ok"] i{background:var(--ok)}
+  .pill[data-state="aged"],.pill[data-state="wait"]{color:var(--warn);border-color:var(--warn)} .pill[data-state="aged"] i,.pill[data-state="wait"] i{background:var(--warn)}
+  .pill[data-state="stale"],.pill[data-state="bad"]{color:var(--bad);border-color:var(--bad)} .pill[data-state="stale"] i,.pill[data-state="bad"] i{background:var(--bad)}
+  .pill[data-state="wait"] i{animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+
+  /* Inputs */
+  input.field{width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:800 18px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+  input.field:focus{border-color:var(--accent);outline:none}
+
+  /* Buttons */
+  .btn{background:linear-gradient(180deg,var(--btn-top),var(--btn-bot));border:1px solid var(--btn-border);border-radius:12px;box-shadow:0 4px 0 var(--btn-shadow),0 6px 14px rgba(0,0,0,.35);padding:10px 14px;min-height:44px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transition:transform .06s,box-shadow .06s,border-color .15s}
+  .btn:active,.btn.pressed{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-shadow);border-color:var(--accent)}
+  .btn.small{min-height:40px;padding:6px 12px;font-size:12px;box-shadow:0 2px 0 var(--btn-shadow)}
+  .btn.small:active{transform:translateY(2px);box-shadow:none}
+  .btn[disabled],.btn.is-locked{opacity:.4}
+  .btn.armed{background:#7f1d1d;color:#fff;border-color:#ef4444}
+  .btn.locked-on{background:#451a03;color:var(--warn);border-color:var(--warn)}
+  .syncbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .syncbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 10px;min-height:76px;-webkit-touch-callout:none}
+  .syncbtn b{font:800 30px/1 var(--mono);color:var(--accent)}
+  .syncbtn span{font-size:12px;color:var(--muted);letter-spacing:.06em}
+
+  /* LED clock */
+  .bezel{background:var(--bezel-bg);border:2px solid var(--bezel-border);border-radius:18px;padding:14px 10px 18px;box-shadow:inset 0 4px 24px rgba(0,0,0,.6);text-align:center}
+  .bezel .meta{display:flex;justify-content:space-between;gap:8px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--led-dim);padding:0 4px 6px}
+  .bezel .meta b{color:var(--led)}
+  .led{font-family:var(--mono);color:var(--led);text-shadow:var(--led-glow);font-variant-numeric:tabular-nums;letter-spacing:.03em;font-weight:700}
+  .clockline{display:flex;justify-content:center;align-items:baseline}
+  #clockMain{font-size:clamp(3.2rem,15vw,5.6rem);line-height:1}
+  #clockTenths{font-size:clamp(1.7rem,7vw,2.6rem);margin-left:6px;opacity:.9}
+  #holdIndicator{height:18px;margin-top:6px;font:700 12px var(--mono);letter-spacing:.1em;color:var(--led);opacity:0;transition:opacity .15s}
+
+  .strip{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+  @media(min-width:560px){.strip.three{grid-template-columns:repeat(3,1fr)}}
+  .strip .span2{grid-column:1/-1}
+  .banner{border:2px solid var(--warn);background:rgba(251,191,36,.12);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .banner button{border:1px solid currentColor;background:transparent;border-radius:8px;padding:4px 10px;font-weight:700}
+  .warn-text{color:var(--warn)} .bad-text{color:var(--bad)} .ok-text{color:var(--ok)}
+  .note{font-size:12px;color:var(--muted)}
+
+  /* Printer + receipt */
+  .slot{width:100%;height:16px;border-radius:99px;background:linear-gradient(180deg,#050507,#18181d);border:1px solid #2d2d36;box-shadow:inset 0 6px 12px rgba(0,0,0,.9)}
+  .viewport{width:100%;display:flex;justify-content:center;align-items:flex-start;min-height:300px;padding:10px 4px 18px}
+  .empty{width:100%;max-width:330px;border:2px dashed var(--border);border-radius:14px;padding:22px;text-align:center;color:var(--muted);font-size:14px}
+  .receipt{--paper-mm:58mm;background-color:var(--paper);background-image:radial-gradient(rgba(0,0,0,.03) 1px,transparent 0),linear-gradient(180deg,rgba(0,0,0,.04),rgba(255,255,255,0) 8%,rgba(255,255,255,0) 92%,rgba(0,0,0,.05));background-size:14px 14px,100% 100%;color:var(--ink);font-family:var(--mono);position:relative;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6));width:100%;max-width:340px;padding:20px 18px;font-size:13px;-webkit-user-select:text;user-select:text;margin-top:10px}
+  .receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:10px;background-size:16px 10px;background-repeat:repeat-x}
+  .receipt::before{top:-10px;background-image:linear-gradient(135deg,transparent 50%,var(--paper) 50%),linear-gradient(225deg,transparent 50%,var(--paper) 50%);background-position:0 0,8px 0}
+  .receipt::after{bottom:-10px;background-image:linear-gradient(45deg,transparent 50%,var(--paper) 50%),linear-gradient(315deg,transparent 50%,var(--paper) 50%);background-position:0 0,8px 0}
+  .feed{animation:feed .42s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes feed{0%{opacity:.2;transform:translateY(-38px) scaleY(.92)}65%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
+  .r-center{text-align:center}
+  .r-small{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#52525b}
+  .r-car{font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;word-break:break-word}
+  .r-div{border-top:1.5px dashed #52525b;margin:10px 0}
+  .r-line{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin:3px 0}
+  .r-line span:first-child{font-weight:700;color:#52525b}
+  .r-line span:last-child{font-weight:800;text-align:right}
+  .r-num{font-size:26px;font-weight:800}
+  .r-time{background:rgba(24,24,27,.06);border:1px solid rgba(24,24,27,.2);border-radius:6px;padding:8px;margin:8px 0;text-align:center}
+  .r-time .t{font-size:28px;font-weight:800;letter-spacing:.04em;margin-top:2px}
+  .r-gps-warn{color:#8a3b00}
+  .r-inputs{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700;color:#3f3f46}
+  .r-inputs label{display:flex;align-items:center;gap:4px}
+  .rin{background:transparent;border:none;border-bottom:1.5px dashed #52525b;border-radius:0;color:#09090b;font:800 16px var(--mono);padding:2px;text-transform:uppercase;text-align:center;width:6.2em}
+  .rin:focus{outline:none;background:rgba(24,24,27,.08);border-bottom-style:solid}
+  .rin::placeholder{color:#a1a1aa}
+  .r-check{text-align:center;margin-top:10px;font-size:12px;letter-spacing:.14em;color:#27272a;font-weight:800}
+  .r-check small{display:block;font-size:10px;letter-spacing:.12em;color:#71717a;font-weight:500;margin-top:2px}
+  .r-void{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:900 64px var(--mono);color:rgba(185,28,28,.55);transform:rotate(-18deg);letter-spacing:.1em;border:6px solid rgba(185,28,28,.0)}
+  .receipt.is-void .r-time .t,.receipt.is-void .r-num{text-decoration:line-through}
+
+  /* History */
+  #rollHistoryList{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+  .hist{width:100%;text-align:left;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px}
+  .hist.sel{border-color:var(--accent)}
+  .hist.void{opacity:.55}
+  .hist.void .t{text-decoration:line-through}
+  .hist .n{font:800 13px var(--mono);color:var(--accent);flex:none}
+  .hist .t{font:700 13px var(--mono);flex:none}
+  .hist .c{font:700 11px var(--mono);padding:2px 6px;border-radius:5px;background:var(--border);flex:none;color:var(--warn)}
+  .hist .g{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist .badge{font:800 10px var(--mono);color:var(--bad);flex:none}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+  /* Dock */
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .dock-inner{max-width:1040px;margin:0 auto}
+  .print{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;min-height:64px;border-radius:16px;color:#fff;background:linear-gradient(180deg,#e11d1d,#990f0f);border:2px solid #ff4d4d;box-shadow:0 5px 0 #4d0606,0 10px 24px rgba(225,29,29,.4);transition:transform .07s,box-shadow .07s;-webkit-touch-callout:none}
+  .print.pressed,.print:active{transform:translateY(3px);box-shadow:0 2px 0 #4d0606}
+  .print .big{font-size:22px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+  .print .tag{font:700 12px var(--mono);letter-spacing:.1em;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 10px}
+  @media(max-width:420px){.print .tag{display:none}.print{justify-content:center}}
+  .print svg{width:28px;height:28px}
+
+  #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;pointer-events:none;opacity:0;transition:opacity .2s;max-width:92vw}
+  #toast.on{opacity:1}
+  #toastMsg{background:#18181b;color:#fff;border:1px solid #52525b;border-radius:99px;padding:10px 16px;font:700 13px var(--mono);box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:center}
+
+  /* Print: only the receipt, at thermal paper width */
+  @media print{
+    html,body{background:#fff!important}
+    body *{visibility:hidden!important}
+    #activeReceipt,#activeReceipt *{visibility:visible!important}
+    #activeReceipt{position:absolute;left:0;top:0;width:var(--paper-mm,58mm);max-width:none;margin:0;padding:3mm;filter:none;background:#fff;color:#000;animation:none}
+    #activeReceipt::before,#activeReceipt::after{display:none}
+    .rin{border:none!important}
+    .r-void{color:rgba(0,0,0,.35)}
+  }
+  @media(prefers-reduced-motion:reduce){.feed,.pill i{animation:none!important}}
+</style>
 </head>
+
 <body>
+<div class="wrap">
 
-  <div class="cockpit-wrap">
-
-    <!-- Top Telemetry & Status Bar -->
-    <header class="top-bar no-select">
-      <div class="brand-group">
-        <div class="brand-pulse"></div>
-        <h1 class="brand-title">
-          RALLY MASTER CLOCK <span id="headerCarBadge" class="brand-car">CAR 7</span>
-        </h1>
-      </div>
-
-      <div class="status-pills">
-        <button id="btnGpsRetry" type="button" title="Tap to refresh GPS fix" class="pill-btn pill-btn--amber">
-          <span id="gpsDot" class="status-dot dot-amber dot-ping"></span>
-          <span id="gpsStatusText">ACQUIRING GPS...</span>
-        </button>
-
-        <button id="btnWakeLock" type="button" title="Toggle Screen Wake Lock" class="pill-btn pill-btn--neutral">
-          <span id="wakeDot" class="status-dot dot-zinc"></span>
-          <span id="wakeStatusText">WAKE LOCK: INIT</span>
-        </button>
-
-        <button id="btnSoundToggle" type="button" title="Toggle Thermal Printer Sound" class="pill-btn pill-btn--emerald">
-          SFX: ON
-        </button>
-      </div>
-    </header>
-
-    <!-- Main Two-Column Responsive Layout -->
-    <main class="main-grid">
-
-      <!-- LEFT COLUMN: Rally Clock, Sync Controls & GPS Telemetry -->
-      <section class="panel panel--shadow col-clock">
-
-        <div class="controls-stack">
-          <div>
-            <label for="carInput" class="field-label">Car Number (Printed on Slip)</label>
-            <input id="carInput" type="text" maxlength="24" value="CAR 7"
-              placeholder="e.g. CAR 7 or 52" class="car-input" />
-          </div>
-
-          <div class="sync-row">
-            <div class="offset-box">
-              <div class="offset-caption">Sync Offset</div>
-              <div id="offsetReadout" class="offset-value">+0.0 s</div>
-            </div>
-
-            <div class="sync-actions">
-              <button id="btnSyncLock" type="button" title="Lock or unlock +/- 1s sync adjustment" class="ctrl-btn">
-                <span id="syncLockIcon" aria-hidden="true">🔓</span>
-                <span id="syncLockLabel">Lock Sync</span>
-              </button>
-
-              <button id="btnResetOffset" type="button" title="Reset clock offset back to device/network time" class="ctrl-btn">
-                Zero Sync
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bright Red LED Clock Display -->
-        <div class="led-bezel no-select">
-          <div class="led-meta">
-            <span>24H RALLY TIME</span>
-            <span id="dateReadout">-- --- ----</span>
-            <span>NEXT SLIP: <strong id="nextSlipBadge">#001</strong></span>
-          </div>
-
-          <div class="led-digits-row">
-            <div id="clockMain" class="led-display led-main">00:00:00</div>
-            <div id="clockTenths" class="led-display led-tenths">.0</div>
-          </div>
-
-          <div id="holdIndicator" class="hold-indicator">
-            HOLDING: RAPID SYNC ACTIVE
-          </div>
-        </div>
-
-        <!-- Synchronisation Buttons (-1s / +1s, Hold for Rapid Adjust) -->
-        <div class="sync-grid no-select">
-          <button id="btnMinus" type="button" aria-label="Subtract 1 second (hold for rapid adjust)" class="btn-sync">
-            <span class="btn-sync-main">− 1s</span>
-            <span class="btn-sync-sub">Tap −1s • Hold Rapid</span>
-          </button>
-
-          <button id="btnPlus" type="button" aria-label="Add 1 second (hold for rapid adjust)" class="btn-sync">
-            <span class="btn-sync-main">+ 1s</span>
-            <span class="btn-sync-sub">Tap +1s • Hold Rapid</span>
-          </button>
-        </div>
-
-        <!-- Live GPS Coordinates Strip -->
-        <div class="gps-strip">
-          <div>
-            <div class="gps-label">Latitude</div>
-            <div id="latReadout" class="gps-val">--.-----°</div>
-          </div>
-          <div>
-            <div class="gps-label">Longitude</div>
-            <div id="lonReadout" class="gps-val">--.-----°</div>
-          </div>
-          <div class="gps-cell-wide">
-            <div class="gps-label">OS Grid / Acc</div>
-            <div id="gridReadout" class="gps-val gps-val--muted">NO FIX</div>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- RIGHT COLUMN: Coded Till-Receipt Feed & Paper Roll Log -->
-      <section class="col-printer">
-
-        <div class="panel printer-card">
-          <div class="printer-header">
-            <h2 class="section-heading">Thermal Receipt Feed</h2>
-            <div class="printer-actions">
-              <button id="btnCopyLatest" type="button" disabled class="mini-btn">Copy Text</button>
-              <button id="btnExportCsv" type="button" disabled class="mini-btn">Export CSV</button>
-            </div>
-          </div>
-
-          <div class="printer-slot"></div>
-
-          <div id="receiptViewport" class="receipt-viewport">
-            <div id="emptyReceiptState" class="empty-receipt">
-              <div class="empty-title">Paper Roll Ready</div>
-              <p class="empty-copy">
-                Press the red <strong style="color: #e4e4e7;">PRINT SLIP</strong> bar below to issue Slip <strong style="color: #f87171; font-family: var(--font-mono);">#001</strong> with the locked rally time and GPS coordinates.
-              </p>
-            </div>
-
-            <article id="activeReceipt" class="hidden receipt-paper">
-              <div class="rcpt-head">
-                <div class="rcpt-kicker">OFFICIAL TIMING SLIP</div>
-                <div id="rcptCarHeader" class="rcpt-car">CAR 7</div>
-                <div id="rcptDate" class="rcpt-date">-- --- ----</div>
-              </div>
-
-              <div class="receipt-divider"></div>
-
-              <div class="rcpt-num-row">
-                <span class="rcpt-num-label">SLIP NO.</span>
-                <span id="rcptNumber" class="rcpt-num-val">#001</span>
-              </div>
-
-              <div class="rcpt-time-box">
-                <div class="rcpt-time-label">RECORDED RALLY TIME</div>
-                <div id="rcptTime" class="rcpt-time-val">00:00:00.0</div>
-                <div id="rcptOffsetNote" class="rcpt-offset-note">SYNC OFFSET: +0.0 s</div>
-              </div>
-
-              <div class="receipt-divider"></div>
-
-              <div class="rcpt-gps-list">
-                <div class="rcpt-gps-row">
-                  <span class="rcpt-gps-key">GPS STATUS:</span>
-                  <span id="rcptGpsStatus" class="rcpt-gps-val">NO GPS FIX</span>
-                </div>
-                <div class="rcpt-gps-row">
-                  <span class="rcpt-gps-key">LATITUDE:</span>
-                  <span id="rcptLat" class="rcpt-gps-val">UNAVAILABLE</span>
-                </div>
-                <div class="rcpt-gps-row">
-                  <span class="rcpt-gps-key">LONGITUDE:</span>
-                  <span id="rcptLon" class="rcpt-gps-val">UNAVAILABLE</span>
-                </div>
-                <div class="rcpt-gps-row">
-                  <span class="rcpt-gps-key">OS GRID REF:</span>
-                  <span id="rcptGrid" class="rcpt-gps-val">NO FIX</span>
-                </div>
-              </div>
-
-              <div class="receipt-divider"></div>
-
-              <div>
-                <div class="rcpt-fields-row">
-                  <label for="rcptControlInput" class="rcpt-inline-label">
-                    <span>CONTROL / TC:</span>
-                    <input id="rcptControlInput" type="text" maxlength="10" inputmode="text" placeholder="______"
-                      aria-label="Tap to enter Control or TC"
-                      class="receipt-inline-input receipt-inline-input--tc" />
-                  </label>
-                  <label for="rcptMarshalInput" class="rcpt-inline-label">
-                    <span>MARSHAL:</span>
-                    <input id="rcptMarshalInput" type="text" maxlength="8" placeholder="_____"
-                      aria-label="Tap to enter Marshal Initials"
-                      class="receipt-inline-input receipt-inline-input--marshal" />
-                  </label>
-                </div>
-                <svg id="rcptBarcode" class="rcpt-barcode-svg" viewBox="0 0 184 32" preserveAspectRatio="none" aria-hidden="true">
-                  <path id="rcptBarcodePath" d="" fill="#18181b" />
-                </svg>
-                <div id="rcptSerial" class="rcpt-serial">CAR7-001-0000000</div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- Paper Roll History & Protected Reset -->
-        <div class="panel history-panel">
-          <div class="history-header">
-            <h2 class="section-heading">
-              Printed Roll History (<span id="rollCount">0</span>)
-            </h2>
-            <button id="btnResetRoll" type="button" class="mini-btn mini-btn--danger">
-              Reset Roll (#001)
-            </button>
-          </div>
-
-          <div id="rollHistoryList" class="history-list">
-            <div class="history-empty">No slips printed yet.</div>
-          </div>
-        </div>
-
-      </section>
-    </main>
-  </div>
-
-  <!-- STICKY BOTTOM-DOCKED THUMB-READY PRINT BAR -->
-  <div class="sticky-dock no-select">
-    <div class="sticky-dock-inner">
-      <button id="btnPrint" type="button" class="btn-print">
-        <div class="btn-print-left">
-          <svg class="print-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
-          </svg>
-          <span class="btn-print-title">
-            PRINT SLIP #<span id="btnPrintNum">001</span>
-          </span>
-        </div>
-        <span class="btn-print-badge">STAMP TIME &amp; GPS</span>
-      </button>
+  <header class="top">
+    <h1><span class="dot"></span><span>Rally Master Clock</span> <span id="headerCarBadge" style="color:var(--accent);font-family:var(--mono)">CAR 7</span></h1>
+    <div class="row">
+      <button id="btnGps" class="pill" type="button" data-state="wait" title="Tap to restart GPS"><i></i><span id="gpsText">ACQUIRING GPS…</span></button>
+      <button id="btnWake" class="pill" type="button" data-state="aged" title="Toggle screen wake lock"><i></i><span id="wakeText">WAKE: INIT</span></button>
+      <button id="btnTz" class="pill" type="button" title="Cycle time base: device / UK / UTC"><i></i><span id="tzText">TIME: DEVICE</span></button>
+      <button id="btnTheme" class="pill" type="button" title="Night / day theme"><i></i><span id="themeText">NIGHT</span></button>
+      <button id="btnSound" class="pill" type="button" title="Printer sound"><i></i><span id="soundText">SFX: ON</span></button>
     </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: clock -->
+    <section class="panel" aria-label="Rally clock">
+      <div>
+        <label for="carInput" class="lbl">Car number (printed on slip)</label>
+        <input id="carInput" class="field" type="text" maxlength="24" value="CAR 7" placeholder="e.g. CAR 7 or 52" autocomplete="off" autocapitalize="characters" />
+      </div>
+
+      <div class="row between">
+        <div class="strip" style="grid-template-columns:auto;padding:8px 12px">
+          <div><div class="lbl">Sync offset</div><div id="offsetReadout" class="val" style="color:var(--accent)">+0.0 s</div><div id="offsetAge" class="note"></div></div>
+        </div>
+        <div class="row">
+          <button id="btnStep" class="btn small" type="button" title="Adjustment step size">Step: 1 s</button>
+          <button id="btnLock" class="btn small" type="button" aria-pressed="false"><span id="lockIcon" aria-hidden="true">🔓</span> <span id="lockLabel">Lock sync</span></button>
+          <button id="btnZero" class="btn small" type="button">Zero sync</button>
+        </div>
+      </div>
+
+      <div class="bezel">
+        <div class="meta"><span id="tzLabel">DEVICE TIME</span><span id="dateReadout">-- --- ----</span><span>Next <b id="nextBadge">#001</b></span></div>
+        <div class="clockline">
+          <div id="clockMain" class="led" aria-hidden="true">00:00:00</div>
+          <div id="clockTenths" class="led" aria-hidden="true">.0</div>
+        </div>
+        <div id="holdIndicator" aria-live="off">HOLDING: RAPID SYNC</div>
+      </div>
+
+      <div id="clockBanner" class="banner hidden" role="alert"><span id="clockBannerText"></span><button id="clockBannerClose" type="button">OK</button></div>
+
+      <div class="syncbtns">
+        <button id="btnMinus" class="btn syncbtn" type="button" aria-label="Subtract time (hold for rapid adjust)"><b id="minusBig">− 1s</b><span>Tap • Hold = rapid</span></button>
+        <button id="btnPlus"  class="btn syncbtn" type="button" aria-label="Add time (hold for rapid adjust)"><b id="plusBig">+ 1s</b><span>Tap • Hold = rapid</span></button>
+      </div>
+
+      <div class="strip">
+        <div>
+          <div class="lbl">Device vs GPS fix time</div>
+          <div id="gpsDelta" class="val">--</div>
+          <div id="gpsDeltaNote" class="note">Indicative only (±1 s delivery latency)</div>
+        </div>
+        <div class="row" style="justify-content:flex-end"><button id="btnSyncGps" class="btn small" type="button" disabled>Sync to GPS</button></div>
+      </div>
+
+      <div class="strip three">
+        <div><div class="lbl">Latitude</div><div id="latReadout" class="val">--.-----°</div></div>
+        <div><div class="lbl">Longitude</div><div id="lonReadout" class="val">--.-----°</div></div>
+        <div><div class="lbl">OS grid</div><div id="gridReadout" class="val">NO FIX</div></div>
+        <div class="span2 row between">
+          <span class="note" id="fixAgeNote">Fix age: --</span>
+          <button id="btnGrid" class="btn small" type="button" title="Grid reference precision">Grid: 8-fig</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: printer -->
+    <section class="col">
+      <div class="panel" style="align-items:center">
+        <div class="row between" style="width:100%">
+          <span class="lbl" style="color:var(--text)">Thermal receipt feed</span>
+          <div class="row">
+            <button id="btnCopy" class="btn small" type="button" disabled>Copy</button>
+            <button id="btnCsv" class="btn small" type="button" disabled>CSV</button>
+            <button id="btnPaper" class="btn small" type="button" title="Paper width for browser print">58 mm</button>
+            <button id="btnPagePrint" class="btn small" type="button" disabled>Print</button>
+          </div>
+        </div>
+        <div class="slot"></div>
+        <div class="viewport">
+          <div id="emptyReceipt" class="empty">
+            <div class="lbl" style="margin-bottom:6px">Paper roll ready</div>
+            Press the red <b>PRINT SLIP</b> bar to stamp the current rally time and GPS position.
+          </div>
+
+          <article id="activeReceipt" class="receipt hidden" aria-live="polite">
+            <div class="r-center">
+              <div class="r-small">Official timing slip</div>
+              <div id="rCar" class="r-car">CAR 7</div>
+              <div class="r-small" style="letter-spacing:.08em;font-weight:500" id="rDate"></div>
+            </div>
+            <div class="r-div"></div>
+            <div class="r-line" style="align-items:baseline"><span>SLIP NO.</span><span id="rNum" class="r-num">#001</span></div>
+            <div class="r-time">
+              <div class="r-small" style="letter-spacing:.14em">Recorded rally time</div>
+              <div id="rTime" class="t">00:00:00.0</div>
+              <div id="rOffset" class="r-small" style="letter-spacing:.04em;font-weight:500"></div>
+            </div>
+            <div class="r-div"></div>
+            <div class="r-line"><span>GPS:</span><span id="rGps"></span></div>
+            <div class="r-line"><span>LAT:</span><span id="rLat"></span></div>
+            <div class="r-line"><span>LON:</span><span id="rLon"></span></div>
+            <div class="r-line"><span>OS GRID:</span><span id="rGrid"></span></div>
+            <div class="r-div"></div>
+            <div class="r-inputs">
+              <label>CONTROL/TC: <input id="rControl" class="rin" type="text" maxlength="10" placeholder="______" aria-label="Control or TC" autocomplete="off" autocapitalize="characters" /></label>
+              <label>MARSHAL: <input id="rMarshal" class="rin" type="text" maxlength="8" placeholder="_____" aria-label="Marshal initials" autocomplete="off" autocapitalize="characters" style="width:5em" /></label>
+            </div>
+            <div class="r-check">CHECK <span id="rHash">----</span><small id="rPrev"></small></div>
+            <div id="rVoid" class="r-void hidden">VOID</div>
+          </article>
+        </div>
+        <div class="row between" style="width:100%">
+          <button id="btnVoid" class="btn small" type="button" disabled>Void slip</button>
+          <span class="note" id="receiptNote"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row between">
+          <h2 class="lbl" style="margin:0;color:var(--text)">Printed roll (<span id="rollCount">0</span>)</h2>
+          <div class="row">
+            <button id="btnRestore" class="btn small hidden" type="button">Restore last roll</button>
+            <button id="btnReset" class="btn small" type="button">Archive &amp; reset roll</button>
+          </div>
+        </div>
+        <div id="rollHistoryList"></div>
+        <div class="note" id="archiveNote"></div>
+      </div>
+    </section>
   </div>
+</div>
 
-  <!-- Non-blocking Toast Notification Banner -->
-  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
-    <div id="toastMessage" class="toast-msg">Copied to clipboard</div>
-  </div>
+<div class="dock"><div class="dock-inner">
+  <button id="btnPrint" class="print" type="button" aria-label="Print slip">
+    <span class="big">
+      <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z"/></svg>
+      <span>Print slip #<span id="printNum">001</span></span>
+    </span>
+    <span class="tag">STAMP TIME &amp; GPS</span>
+  </button>
+</div></div>
 
-  <script>
-    (function () {
-      'use strict';
+<div id="toast" role="status" aria-live="polite"><div id="toastMsg"></div></div>
 
-      // =========================================================================
-      // 1. CONSTANTS, STATE & VALIDATED PERSISTENCE
-      // =========================================================================
-      const STORAGE_KEYS = {
-        SLIPS: 'rally_clock_slips_v1',
-        OFFSET: 'rally_clock_offset_ms_v1',
-        SYNC_LOCKED: 'rally_clock_sync_locked_v1',
-        CAR: 'rally_clock_car_v1',
-        CONTROL: 'rally_clock_control_v1',
-        MARSHAL: 'rally_clock_marshal_v1'
-      };
+<script>
+(function () {
+  'use strict';
 
-      const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      const GPS_STALE_MS = 25000;
+  const APP_VERSION = '2.0.0';
+  const STORE_KEY = 'rally_clock_v2';
 
-      const state = {
-        offsetMs: 0,
-        syncLocked: false,
-        slips: [],
-        activeSlipNumber: null,
-        defaultControl: '',
-        defaultMarshal: '',
-        soundEnabled: true,
-        isPrintingCooldown: false,
-        wakeLock: null,
-        gps: {
-          status: 'acquiring', // 'acquiring' | 'locked' | 'stale' | 'unavailable'
-          lat: null,
-          lon: null,
-          accuracy: null,
-          lastFixAt: null,
-          watchId: null
+  // <PURE>
+  // ======================================================================
+  // PURE FUNCTIONS (no DOM) – unit tested via PURE.runTests()
+  // ======================================================================
+  const rad = (d) => (d * Math.PI) / 180;
+  const WGS84 = { a: 6378137, b: 6356752.314245 };
+  const AIRY = { a: 6377563.396, b: 6356256.909 };
+
+  // WGS84 (GPS) -> OSGB36 lat/lon using the 7-parameter Helmert transform.
+  function wgs84ToOsgb36(latDeg, lonDeg) {
+    const a = WGS84.a, b = WGS84.b, e2 = 1 - (b * b) / (a * a);
+    const phi = rad(latDeg), lam = rad(lonDeg);
+    const sinP = Math.sin(phi), cosP = Math.cos(phi);
+    const nu = a / Math.sqrt(1 - e2 * sinP * sinP);
+    const x1 = nu * cosP * Math.cos(lam);
+    const y1 = nu * cosP * Math.sin(lam);
+    const z1 = (1 - e2) * nu * sinP;
+
+    const tx = -446.448, ty = 125.157, tz = -542.060;
+    const s = 20.4894 / 1e6 + 1;
+    const as = rad(1 / 3600);
+    const rx = -0.1502 * as, ry = -0.2470 * as, rz = -0.8421 * as;
+    const x2 = tx + x1 * s - y1 * rz + z1 * ry;
+    const y2 = ty + x1 * rz + y1 * s - z1 * rx;
+    const z2 = tz - x1 * ry + y1 * rx + z1 * s;
+
+    const A = AIRY.a, B = AIRY.b, E2 = 1 - (B * B) / (A * A);
+    const p = Math.hypot(x2, y2);
+    let ph = Math.atan2(z2, p * (1 - E2)), prev, guard = 0;
+    do {
+      const sp = Math.sin(ph);
+      const nu2 = A / Math.sqrt(1 - E2 * sp * sp);
+      prev = ph;
+      ph = Math.atan2(z2 + E2 * nu2 * sp, p);
+    } while (Math.abs(ph - prev) > 1e-12 && ++guard < 20);
+    return { phi: ph, lam: Math.atan2(y2, x2) };
+  }
+
+  // WGS84 lat/lon -> OS National Grid easting/northing (metres)
+  function osEastNorth(latDeg, lonDeg) {
+    const { phi, lam } = wgs84ToOsgb36(latDeg, lonDeg);
+    const a = AIRY.a, b = AIRY.b, F0 = 0.9996012717;
+    const phi0 = rad(49), lam0 = rad(-2), N0 = -100000, E0 = 400000;
+    const e2 = 1 - (b * b) / (a * a);
+    const n = (a - b) / (a + b), n2 = n * n, n3 = n2 * n;
+    const cosP = Math.cos(phi), sinP = Math.sin(phi);
+    const nu = (a * F0) / Math.sqrt(1 - e2 * sinP * sinP);
+    const rho = (a * F0 * (1 - e2)) / Math.pow(1 - e2 * sinP * sinP, 1.5);
+    const eta2 = nu / rho - 1;
+
+    const Ma = (1 + n + (5 / 4) * n2 + (5 / 4) * n3) * (phi - phi0);
+    const Mb = (3 * n + 3 * n2 + (21 / 8) * n3) * Math.sin(phi - phi0) * Math.cos(phi + phi0);
+    const Mc = ((15 / 8) * n2 + (15 / 8) * n3) * Math.sin(2 * (phi - phi0)) * Math.cos(2 * (phi + phi0));
+    const Md = (35 / 24) * n3 * Math.sin(3 * (phi - phi0)) * Math.cos(3 * (phi + phi0));
+    const M = b * F0 * (Ma - Mb + Mc - Md);
+
+    const cos3 = cosP ** 3, cos5 = cosP ** 5;
+    const t2 = Math.tan(phi) ** 2, t4 = t2 * t2;
+    const I = M + N0;
+    const II = (nu / 2) * sinP * cosP;
+    const III = (nu / 24) * sinP * cos3 * (5 - t2 + 9 * eta2);
+    const IIIA = (nu / 720) * sinP * cos5 * (61 - 58 * t2 + t4);
+    const IV = nu * cosP;
+    const V = (nu / 6) * cos3 * (nu / rho - t2);
+    const VI = (nu / 120) * cos5 * (5 - 18 * t2 + t4 + 14 * eta2 - 58 * t2 * eta2);
+    const dl = lam - lam0;
+    const N = I + II * dl ** 2 + III * dl ** 4 + IIIA * dl ** 6;
+    const E = E0 + IV * dl + V * dl ** 3 + VI * dl ** 5;
+    return { E, N };
+  }
+
+  // digits = digits per axis: 3 -> 6-fig (100 m), 4 -> 8-fig (10 m), 5 -> 10-fig (1 m)
+  function osGridRef(latDeg, lonDeg, digits) {
+    digits = digits || 4;
+    if (!(latDeg >= 49 && latDeg <= 61.5 && lonDeg >= -9.5 && lonDeg <= 2.5)) return null;
+    const { E, N } = osEastNorth(latDeg, lonDeg);
+    if (!(E >= 0 && E < 700000 && N >= 0 && N < 1300000)) return null;
+    const e100 = Math.floor(E / 100000), n100 = Math.floor(N / 100000);
+    let l1 = 19 - n100 - ((19 - n100) % 5) + Math.floor((e100 + 10) / 5);
+    let l2 = (((19 - n100) * 5) % 25) + (e100 % 5);
+    if (l1 > 7) l1++;
+    if (l2 > 7) l2++;
+    const letters = String.fromCharCode(65 + l1) + String.fromCharCode(65 + l2);
+    const div = Math.pow(10, 5 - digits);
+    const e = Math.floor((E % 100000) / div), n = Math.floor((N % 100000) / div);
+    return letters + ' ' + String(e).padStart(digits, '0') + ' ' + String(n).padStart(digits, '0');
+  }
+
+  // CSV cell: quote, escape quotes, defuse spreadsheet formulas. Numbers pass through.
+  function csvCell(v) {
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  // Slip numbers never reuse a number, including voided slips
+  function nextNumber(slips) {
+    let m = 0;
+    for (const s of slips) if (s.number > m) m = s.number;
+    return m + 1;
+  }
+
+  const ukFmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', hourCycle: 'h23', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  // Calendar parts for an epoch-ms instant in 'device' | 'uk' | 'utc'
+  function parts(ms, tz) {
+    const t = Math.floor((((ms % 1000) + 1000) % 1000) / 100);
+    if (tz === 'utc') {
+      const d = new Date(ms);
+      return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), s: d.getUTCSeconds(), t };
+    }
+    if (tz === 'uk') {
+      const p = {};
+      for (const x of ukFmt.formatToParts(ms)) p[x.type] = x.value;
+      return { y: +p.year, mo: +p.month - 1, d: +p.day, h: +p.hour % 24, mi: +p.minute, s: +p.second, t };
+    }
+    const d = new Date(ms);
+    return { y: d.getFullYear(), mo: d.getMonth(), d: d.getDate(), h: d.getHours(), mi: d.getMinutes(), s: d.getSeconds(), t };
+  }
+
+  const pad2 = (n) => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  const pad3 = (n) => String(Math.floor(Math.abs(n))).padStart(3, '0');
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const fmtDate = (p) => pad2(p.d) + ' ' + MONTHS[p.mo] + ' ' + p.y;
+  const fmtTime = (p) => pad2(p.h) + ':' + pad2(p.mi) + ':' + pad2(p.s) + '.' + p.t;
+  function formatOffset(ms) {
+    const s = ms / 1000;
+    return (s >= 0 ? '+' : '\u2212') + Math.abs(s).toFixed(1) + ' s';
+  }
+  function fmtAge(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return s + 's';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + 'm';
+    return Math.floor(m / 60) + 'h' + pad2(m % 60) + 'm';
+  }
+  // GPS fix freshness classification (age in ms, null = no fix)
+  function gpsStateFromAge(ageMs) {
+    if (ageMs == null) return 'NONE';
+    if (ageMs < 15000) return 'LOCKED';
+    if (ageMs < 60000) return 'AGED';
+    return 'STALE';
+  }
+  function median(arr) {
+    if (!arr.length) return null;
+    const a = [...arr].sort((x, y) => x - y), m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function fallbackHash(str) { // cyrb53, non-cryptographic fallback
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+  async function hashHex(str) {
+    try {
+      if (typeof crypto !== 'undefined' && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) { /* fall through */ }
+    return fallbackHash(str);
+  }
+  const shortHash = (h) => (h ? (h.slice(0, 4) + '-' + h.slice(4, 8)).toUpperCase() : '----');
+
+  function runTests() {
+    const out = [];
+    const t = (name, ok, info) => out.push({ name, ok: !!ok, info: info || '' });
+    // Chris Veness reference: WGS84 52.65798N 1.71605E == E 651409.9, N 313177.3 (TG 51409 13177)
+    const en = osEastNorth(52.65798, 1.71605);
+    t('Helmert+TM easting within 3 m', Math.abs(en.E - 651409.9) < 3, en.E.toFixed(1));
+    t('Helmert+TM northing within 3 m', Math.abs(en.N - 313177.3) < 3, en.N.toFixed(1));
+    t('Grid ref TG 5140 1317 (8-fig)', osGridRef(52.65798, 1.71605, 4) === 'TG 5140 1317', osGridRef(52.65798, 1.71605, 4));
+    t('Grid letters NY (Scafell Pike)', (osGridRef(54.4542, -3.2116, 4) || '').startsWith('NY '), osGridRef(54.4542, -3.2116, 4));
+    t('Grid letters SH (Snowdon)', (osGridRef(53.0685, -4.0763, 4) || '').startsWith('SH '), osGridRef(53.0685, -4.0763, 4));
+    t('Grid letters TQ (central London)', (osGridRef(51.508, -0.128, 4) || '').startsWith('TQ '), osGridRef(51.508, -0.128, 4));
+    t('Outside UK returns null', osGridRef(40.4, -3.7, 4) === null);
+    t('6-fig has 3+3 digits', /^[A-Z]{2} \d{3} \d{3}$/.test(osGridRef(52.65798, 1.71605, 3) || ''));
+    t('10-fig has 5+5 digits', /^[A-Z]{2} \d{5} \d{5}$/.test(osGridRef(52.65798, 1.71605, 5) || ''));
+    t('csv defuses =', csvCell('=1+1') === '"\'=1+1"');
+    t('csv defuses @ and -', csvCell('@x') === '"\'@x"' && csvCell('-5') === '"\'-5"');
+    t('csv escapes quotes', csvCell('a"b') === '"a""b"');
+    t('csv keeps # intact', csvCell('CAR #7') === '"CAR #7"');
+    t('csv numbers raw', csvCell(-4.12345) === '-4.12345');
+    t('numbering empty = 1', nextNumber([]) === 1);
+    t('numbering continues past voids', nextNumber([{ number: 1, status: 'void' }, { number: 2 }]) === 3);
+    t('gps state thresholds', gpsStateFromAge(2000) === 'LOCKED' && gpsStateFromAge(20000) === 'AGED' && gpsStateFromAge(90000) === 'STALE' && gpsStateFromAge(null) === 'NONE');
+    const p = parts(Date.UTC(2026, 6, 1, 12, 0, 0, 500), 'uk'); // BST: UTC+1
+    t('UK time applies BST', p.h === 13 && p.t === 5, p.h + ':' + p.mi);
+    const w = parts(Date.UTC(2026, 11, 1, 12, 0, 0), 'uk'); // GMT
+    t('UK time applies GMT', w.h === 12);
+    t('median', median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5);
+    return out;
+  }
+  const PURE = { osEastNorth, osGridRef, csvCell, nextNumber, parts, formatOffset, gpsStateFromAge, median, runTests, fallbackHash, hashHex, shortHash, fmtAge };
+  // </PURE>
+
+  window.RallyTests = { run: () => { const r = runTests(); console.table(r); return r; } };
+
+  // ======================================================================
+  // STATE
+  // ======================================================================
+  const defaults = () => ({
+    schema: 2, offsetMs: 0, offsetSetAt: null, syncLocked: false, stepMs: 1000,
+    tz: 'device', theme: 'night', sound: true, gridDigits: 4, paperMm: 58,
+    car: 'CAR 7', defaultControl: '', defaultMarshal: '',
+    slips: [], archive: [], activeId: null
+  });
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  function loadState() {
+    const s = defaults();
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (o && o.schema === 2) return Object.assign(s, o);
+      }
+      // ---- migrate from v1 keys ----
+      const v1 = localStorage.getItem('rally_clock_slips_v1');
+      if (v1) {
+        const arr = JSON.parse(v1);
+        if (Array.isArray(arr)) {
+          s.slips = arr.map((o) => ({
+            id: uid(), number: o.number, status: 'ok', carNo: o.carNo || o.stage || '',
+            controlTc: o.controlTc || '', marshal: o.marshal || '', epochMs: null, deviceMs: null,
+            offsetMs: null, offsetText: o.offset || '', tz: 'device', tzLabel: 'DEVICE',
+            date: o.date, time: o.time, gps: null, gpsState: o.gpsStatus && o.gpsStatus.indexOf('LOCKED') === 0 ? 'LOCKED' : 'NONE',
+            gpsText: o.gpsStatus || '', latText: o.latText || '', lonText: o.lonText || '', gridText: o.gridText || '',
+            hash: null, prevHash: null, appVersion: 'v1-migrated', createdAt: null
+          }));
         }
-      };
-
-      function safeStorageGet(key) {
-        try {
-          return localStorage.getItem(key);
-        } catch (e) {
-          return null;
-        }
+        const off = localStorage.getItem('rally_clock_offset_ms_v1');
+        if (off !== null && !Number.isNaN(Number(off))) s.offsetMs = Number(off);
+        s.syncLocked = localStorage.getItem('rally_clock_sync_locked_v1') === 'true';
+        s.car = localStorage.getItem('rally_clock_car_v1') || s.car;
+        s.defaultControl = localStorage.getItem('rally_clock_control_v1') || '';
+        s.defaultMarshal = localStorage.getItem('rally_clock_marshal_v1') || '';
       }
-
-      function safeStorageSet(key, value) {
-        try {
-          localStorage.setItem(key, value);
-        } catch (e) {}
-      }
-
-      // =========================================================================
-      // 2. DOM REFERENCES
-      // =========================================================================
-      const el = {
-        headerCarBadge: document.getElementById('headerCarBadge'),
-        clockMain: document.getElementById('clockMain'),
-        clockTenths: document.getElementById('clockTenths'),
-        dateReadout: document.getElementById('dateReadout'),
-        offsetReadout: document.getElementById('offsetReadout'),
-        holdIndicator: document.getElementById('holdIndicator'),
-        nextSlipBadge: document.getElementById('nextSlipBadge'),
-        btnPrintNum: document.getElementById('btnPrintNum'),
-        carInput: document.getElementById('carInput'),
-        btnSyncLock: document.getElementById('btnSyncLock'),
-        syncLockIcon: document.getElementById('syncLockIcon'),
-        syncLockLabel: document.getElementById('syncLockLabel'),
-        btnMinus: document.getElementById('btnMinus'),
-        btnPlus: document.getElementById('btnPlus'),
-        btnResetOffset: document.getElementById('btnResetOffset'),
-        btnPrint: document.getElementById('btnPrint'),
-        btnGpsRetry: document.getElementById('btnGpsRetry'),
-        gpsDot: document.getElementById('gpsDot'),
-        gpsStatusText: document.getElementById('gpsStatusText'),
-        latReadout: document.getElementById('latReadout'),
-        lonReadout: document.getElementById('lonReadout'),
-        gridReadout: document.getElementById('gridReadout'),
-        btnWakeLock: document.getElementById('btnWakeLock'),
-        wakeDot: document.getElementById('wakeDot'),
-        wakeStatusText: document.getElementById('wakeStatusText'),
-        btnSoundToggle: document.getElementById('btnSoundToggle'),
-        emptyReceiptState: document.getElementById('emptyReceiptState'),
-        activeReceipt: document.getElementById('activeReceipt'),
-        rcptCarHeader: document.getElementById('rcptCarHeader'),
-        rcptDate: document.getElementById('rcptDate'),
-        rcptNumber: document.getElementById('rcptNumber'),
-        rcptTime: document.getElementById('rcptTime'),
-        rcptOffsetNote: document.getElementById('rcptOffsetNote'),
-        rcptGpsStatus: document.getElementById('rcptGpsStatus'),
-        rcptLat: document.getElementById('rcptLat'),
-        rcptLon: document.getElementById('rcptLon'),
-        rcptGrid: document.getElementById('rcptGrid'),
-        rcptControlInput: document.getElementById('rcptControlInput'),
-        rcptMarshalInput: document.getElementById('rcptMarshalInput'),
-        rcptBarcodePath: document.getElementById('rcptBarcodePath'),
-        rcptSerial: document.getElementById('rcptSerial'),
-        rollCount: document.getElementById('rollCount'),
-        rollHistoryList: document.getElementById('rollHistoryList'),
-        btnCopyLatest: document.getElementById('btnCopyLatest'),
-        btnExportCsv: document.getElementById('btnExportCsv'),
-        btnResetRoll: document.getElementById('btnResetRoll'),
-        toastBanner: document.getElementById('toastBanner'),
-        toastMessage: document.getElementById('toastMessage')
-      };
-
-      // Hydrate saved state with strict validation
-      (function hydrateState() {
-        const savedSlips = safeStorageGet(STORAGE_KEYS.SLIPS);
-        if (savedSlips) {
-          try {
-            const parsed = JSON.parse(savedSlips);
-            if (Array.isArray(parsed)) {
-              state.slips = parsed.filter(
-                (s) => s && Number.isFinite(s.number) && s.number > 0 && typeof s.time === 'string'
-              );
-            }
-          } catch (e) {}
-        }
-
-        const savedOffset = safeStorageGet(STORAGE_KEYS.OFFSET);
-        if (savedOffset !== null && savedOffset.trim() !== '') {
-          const num = Number(savedOffset);
-          if (Number.isFinite(num)) state.offsetMs = num;
-        }
-
-        state.syncLocked = safeStorageGet(STORAGE_KEYS.SYNC_LOCKED) === 'true';
-
-        const savedCar = safeStorageGet(STORAGE_KEYS.CAR);
-        if (savedCar !== null) el.carInput.value = savedCar;
-
-        state.defaultControl = safeStorageGet(STORAGE_KEYS.CONTROL) || '';
-        state.defaultMarshal = safeStorageGet(STORAGE_KEYS.MARSHAL) || '';
-      })();
-
-      // =========================================================================
-      // 3. UTILITIES, TOAST & DEBOUNCED STORAGE
-      // =========================================================================
-      let toastTimer = null;
-      function showToast(msg) {
-        el.toastMessage.textContent = msg;
-        el.toastBanner.classList.add('is-visible');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.toastBanner.classList.remove('is-visible');
-        }, 2400);
-      }
-
-      function pad2(n) {
-        const v = Math.floor(Math.abs(n));
-        return v < 10 ? `0${v}` : String(v);
-      }
-
-      function pad3(n) {
-        const v = Math.floor(Math.abs(n));
-        if (v < 10) return `00${v}`;
-        if (v < 100) return `0${v}`;
-        return String(v);
-      }
-
-      function formatRallyDate(dateObj) {
-        return `${pad2(dateObj.getDate())} ${MONTHS[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
-      }
-
-      function formatOffset(ms) {
-        const secs = ms / 1000;
-        if (Math.abs(secs) < 0.05) return '+0.0 s';
-        const sign = secs > 0 ? '+' : '−';
-        return `${sign}${Math.abs(secs).toFixed(1)} s`;
-      }
-
-      function getNextSlipNumber() {
-        let maxNum = 0;
-        for (let i = 0; i < state.slips.length; i++) {
-          if (state.slips[i].number > maxNum) maxNum = state.slips[i].number;
-        }
-        return maxNum + 1;
-      }
-
-      function updateNextSlipBadges() {
-        const nextFormatted = pad3(getNextSlipNumber());
-        el.nextSlipBadge.textContent = `#${nextFormatted}`;
-        el.btnPrintNum.textContent = nextFormatted;
-      }
-
-      function updateHeaderCarBadge() {
-        const val = el.carInput.value.trim().toUpperCase();
-        el.headerCarBadge.textContent = val || 'NO CAR';
-      }
-
-      function updateSyncLockUI() {
-        const locked = state.syncLocked;
-        el.btnMinus.disabled = locked;
-        el.btnPlus.disabled = locked;
-        el.btnResetOffset.disabled = locked;
-        el.btnMinus.classList.toggle('is-locked', locked);
-        el.btnPlus.classList.toggle('is-locked', locked);
-        el.btnSyncLock.classList.toggle('ctrl-btn--locked', locked);
-        el.syncLockIcon.textContent = locked ? '🔒' : '🔓';
-        el.syncLockLabel.textContent = locked ? 'Sync Locked' : 'Lock Sync';
-      }
-
-      let slipsSaveTimer = null;
-      function saveSlipsToStorage(immediate = false) {
-        clearTimeout(slipsSaveTimer);
-        slipsSaveTimer = null;
-        if (immediate) {
-          safeStorageSet(STORAGE_KEYS.SLIPS, JSON.stringify(state.slips));
-          return;
-        }
-        slipsSaveTimer = setTimeout(() => {
-          slipsSaveTimer = null;
-          safeStorageSet(STORAGE_KEYS.SLIPS, JSON.stringify(state.slips));
-        }, 180);
-      }
-
-      window.addEventListener('pagehide', () => {
-        if (slipsSaveTimer !== null) {
-          clearTimeout(slipsSaveTimer);
-          slipsSaveTimer = null;
-          safeStorageSet(STORAGE_KEYS.SLIPS, JSON.stringify(state.slips));
-        }
-      });
-
-      // =========================================================================
-      // 4. WEB AUDIO THERMAL PRINTER SOUND SYNTHESISER
-      // =========================================================================
-      let audioCtx = null;
-
-      function triggerOscillatorBuzz() {
-        if (!audioCtx || audioCtx.state !== 'running') return;
-        const now = audioCtx.currentTime;
-        const duration = 0.34;
-
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(165, now);
-        osc.frequency.linearRampToValueAtTime(220, now + 0.14);
-        osc.frequency.linearRampToValueAtTime(185, now + duration);
-
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1100, now);
-        filter.Q.setValueAtTime(2.5, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
-        gain.gain.setValueAtTime(0.075, now + duration - 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration);
-      }
-
-      function playThermalPrintSound() {
-        if (!state.soundEnabled) return;
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().then(triggerOscillatorBuzz).catch(() => {});
-          } else {
-            triggerOscillatorBuzz();
-          }
-        } catch (e) {}
-      }
-
-      el.btnSoundToggle.addEventListener('click', () => {
-        state.soundEnabled = !state.soundEnabled;
-        el.btnSoundToggle.textContent = state.soundEnabled ? 'SFX: ON' : 'SFX: OFF';
-        el.btnSoundToggle.classList.toggle('pill-btn--emerald', state.soundEnabled);
-        el.btnSoundToggle.classList.toggle('pill-btn--muted', !state.soundEnabled);
-      });
-
-      // =========================================================================
-      // 5. BATTERY-OPTIMISED 100MS-ALIGNED RALLY CLOCK & HOLD SYNC
-      // =========================================================================
-      let lastMainText = '';
-      let lastTenthsText = '';
-      let lastDateText = '';
-      let clockTimer = null;
-
-      function getAdjustedTimestamp() {
-        return Date.now() + state.offsetMs;
-      }
-
-      function renderClockFrame() {
-        const now = new Date(getAdjustedTimestamp());
-        const mainText = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-        const tenthsText = `.${Math.floor(now.getMilliseconds() / 100)}`;
-
-        if (mainText !== lastMainText) {
-          lastMainText = mainText;
-          el.clockMain.textContent = mainText;
-        }
-        if (tenthsText !== lastTenthsText) {
-          lastTenthsText = tenthsText;
-          el.clockTenths.textContent = tenthsText;
-        }
-
-        const dateText = formatRallyDate(now);
-        if (dateText !== lastDateText) {
-          lastDateText = dateText;
-          el.dateReadout.textContent = dateText;
-        }
-      }
-
-      function scheduleNextClockTick() {
-        clearTimeout(clockTimer);
-        if (document.visibilityState === 'hidden') return;
-        renderClockFrame();
-        const mod = ((getAdjustedTimestamp() % 100) + 100) % 100;
-        const delay = Math.max(12, 102 - mod);
-        clockTimer = setTimeout(scheduleNextClockTick, delay);
-      }
-
-      function adjustOffset(deltaMs, persistNow = true) {
-        if (state.syncLocked) return;
-        state.offsetMs += deltaMs;
-        el.offsetReadout.textContent = formatOffset(state.offsetMs);
-        if (persistNow) {
-          safeStorageSet(STORAGE_KEYS.OFFSET, String(state.offsetMs));
-        }
-        scheduleNextClockTick();
-      }
-
-      function bindSyncButton(buttonEl, direction) {
-        let holdTimeout = null;
-        let repeatInterval = null;
-        let holdStartTime = 0;
-        let activePointerId = null;
-        let suppressNextClick = false;
-        let suppressClearTimer = null;
-        let keyPressed = false;
-
-        const armClickSuppression = () => {
-          suppressNextClick = true;
-          clearTimeout(suppressClearTimer);
-        };
-
-        const disarmClickSuppressionSoon = () => {
-          clearTimeout(suppressClearTimer);
-          suppressClearTimer = setTimeout(() => {
-            suppressNextClick = false;
-          }, 90);
-        };
-
-        const stopHold = () => {
-          if (holdTimeout === null && repeatInterval === null && activePointerId === null && !keyPressed) return;
-          clearTimeout(holdTimeout);
-          clearInterval(repeatInterval);
-          holdTimeout = null;
-          repeatInterval = null;
-          keyPressed = false;
-          if (activePointerId !== null) {
-            try { buttonEl.releasePointerCapture(activePointerId); } catch (e) {}
-            activePointerId = null;
-          }
-          buttonEl.classList.remove('is-pressed');
-          el.holdIndicator.classList.remove('is-visible');
-          safeStorageSet(STORAGE_KEYS.OFFSET, String(state.offsetMs));
-          disarmClickSuppressionSoon();
-        };
-
-        const startPress = (e) => {
-          if (state.syncLocked) return;
-          if (e.button !== undefined && e.button !== 0) return;
-          e.preventDefault();
-          stopHold();
-          armClickSuppression();
-
-          activePointerId = e.pointerId ?? null;
-          if (activePointerId !== null) {
-            try { buttonEl.setPointerCapture(activePointerId); } catch (err) {}
-          }
-
-          buttonEl.classList.add('is-pressed');
-          adjustOffset(direction * 1000, false);
-          holdStartTime = performance.now();
-
-          holdTimeout = setTimeout(() => {
-            if (state.syncLocked) return;
-            el.holdIndicator.textContent = `HOLDING: ${direction > 0 ? '+' : '−'}1S RAPID SYNC`;
-            el.holdIndicator.classList.add('is-visible');
-
-            repeatInterval = setInterval(() => {
-              if (state.syncLocked) {
-                stopHold();
-                return;
-              }
-              const heldDuration = performance.now() - holdStartTime;
-              const stepSeconds = heldDuration > 3200 ? 10 : heldDuration > 1600 ? 5 : 1;
-              el.holdIndicator.textContent = `HOLDING: ${direction > 0 ? '+' : '−'}${stepSeconds}S RAPID SYNC`;
-              adjustOffset(direction * stepSeconds * 1000, false);
-            }, 95);
-          }, 360);
-        };
-
-        buttonEl.addEventListener('pointerdown', startPress);
-        buttonEl.addEventListener('pointerup', stopHold);
-        buttonEl.addEventListener('pointercancel', stopHold);
-        buttonEl.addEventListener('lostpointercapture', stopHold);
-
-        buttonEl.addEventListener('keydown', (e) => {
-          if (state.syncLocked) return;
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          e.preventDefault();
-          armClickSuppression();
-          keyPressed = true;
-          buttonEl.classList.add('is-pressed');
-          adjustOffset(direction * 1000, false);
-        });
-
-        buttonEl.addEventListener('keyup', (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          stopHold();
-        });
-
-        buttonEl.addEventListener('click', () => {
-          if (suppressNextClick) {
-            clearTimeout(suppressClearTimer);
-            suppressNextClick = false;
-            return;
-          }
-          if (state.syncLocked) return;
-          adjustOffset(direction * 1000, true);
-        });
-
-        window.addEventListener('blur', stopHold);
-      }
-
-      bindSyncButton(el.btnMinus, -1);
-      bindSyncButton(el.btnPlus, 1);
-
-      el.btnSyncLock.addEventListener('click', () => {
-        state.syncLocked = !state.syncLocked;
-        safeStorageSet(STORAGE_KEYS.SYNC_LOCKED, String(state.syncLocked));
-        updateSyncLockUI();
-        showToast(state.syncLocked ? 'Sync locked — ±1s buttons disabled' : 'Sync unlocked — ±1s buttons active');
-      });
-
-      el.btnResetOffset.addEventListener('click', () => {
-        if (state.syncLocked) return;
-        state.offsetMs = 0;
-        el.offsetReadout.textContent = formatOffset(0);
-        safeStorageSet(STORAGE_KEYS.OFFSET, '0');
-        scheduleNextClockTick();
-        showToast('Sync offset zeroed to system clock');
-      });
-
-      el.carInput.addEventListener('input', () => {
-        updateHeaderCarBadge();
-        safeStorageSet(STORAGE_KEYS.CAR, el.carInput.value);
-      });
-
-      // =========================================================================
-      // 6. GPS LOCATION & ACCURATE WGS84 -> OSGB36 OS NATIONAL GRID
-      // =========================================================================
-      const DEG2RAD = Math.PI / 180;
-      const RAD2DEG = 180 / Math.PI;
-
-      function wgs84ToOsgb36(latDeg, lonDeg) {
-        const a1 = 6378137.0;
-        const b1 = 6356752.3141;
-        const e2_1 = 1 - (b1 * b1) / (a1 * a1);
-
-        const phi = latDeg * DEG2RAD;
-        const lam = lonDeg * DEG2RAD;
-        const sinPhi = Math.sin(phi);
-        const cosPhi = Math.cos(phi);
-        const nu1 = a1 / Math.sqrt(1 - e2_1 * sinPhi * sinPhi);
-
-        const x1 = nu1 * cosPhi * Math.cos(lam);
-        const y1 = nu1 * cosPhi * Math.sin(lam);
-        const z1 = (1 - e2_1) * nu1 * sinPhi;
-
-        // Helmert 7-parameter transform (WGS84/ETRS89 -> OSGB36)
-        const tx = -446.448;
-        const ty = 125.157;
-        const tz = -542.060;
-        const s = 20.4894 * 1e-6;
-        const rx = (-0.1502 / 3600) * DEG2RAD;
-        const ry = (-0.2470 / 3600) * DEG2RAD;
-        const rz = (-0.8421 / 3600) * DEG2RAD;
-
-        const x2 = tx + (1 + s) * x1 + (-rz) * y1 + (ry) * z1;
-        const y2 = ty + (rz) * x1 + (1 + s) * y1 + (-rx) * z1;
-        const z2 = tz + (-ry) * x1 + (rx) * y1 + (1 + s) * z1;
-
-        const a2 = 6377563.396;
-        const b2 = 6356256.909;
-        const e2_2 = 1 - (b2 * b2) / (a2 * a2);
-        const p = Math.hypot(x2, y2);
-
-        let phi2 = Math.atan2(z2, p * (1 - e2_2));
-        for (let i = 0; i < 6; i++) {
-          const sp = Math.sin(phi2);
-          const nu2 = a2 / Math.sqrt(1 - e2_2 * sp * sp);
-          phi2 = Math.atan2(z2 + e2_2 * nu2 * sp, p);
-        }
-        const lam2 = Math.atan2(y2, x2);
-
-        return { lat: phi2 * RAD2DEG, lon: lam2 * RAD2DEG };
-      }
-
-      function latLonToOSGrid(wgsLat, wgsLon) {
-        if (wgsLat < 49.5 || wgsLat > 61.0 || wgsLon < -8.5 || wgsLon > 2.0) {
-          return 'OUTSIDE UK GRID';
-        }
-        const osgb = wgs84ToOsgb36(wgsLat, wgsLon);
-        const phi = osgb.lat * DEG2RAD;
-        const lambda = osgb.lon * DEG2RAD;
-
-        const a = 6377563.396;
-        const b = 6356256.909;
-        const F0 = 0.9996012717;
-        const phi0 = 49 * DEG2RAD;
-        const lambda0 = -2 * DEG2RAD;
-        const N0 = -100000;
-        const E0 = 400000;
-        const e2 = 1 - (b * b) / (a * a);
-        const n = (a - b) / (a + b);
-        const n2 = n * n;
-        const n3 = n2 * n;
-
-        const cosPhi = Math.cos(phi);
-        const sinPhi = Math.sin(phi);
-        const denom = 1 - e2 * sinPhi * sinPhi;
-        const nu = (a * F0) / Math.sqrt(denom);
-        const rho = (a * F0 * (1 - e2)) / Math.pow(denom, 1.5);
-        const eta2 = nu / rho - 1;
-
-        const dPhi = phi - phi0;
-        const sPhi = phi + phi0;
-        const Ma = (1 + n + 1.25 * n2 + 1.25 * n3) * dPhi;
-        const Mb = (3 * n + 3 * n2 + 2.625 * n3) * Math.sin(dPhi) * Math.cos(sPhi);
-        const Mc = (1.875 * n2 + 1.875 * n3) * Math.sin(2 * dPhi) * Math.cos(2 * sPhi);
-        const Md = (35 / 24) * n3 * Math.sin(3 * dPhi) * Math.cos(3 * sPhi);
-        const M = b * F0 * (Ma - Mb + Mc - Md);
-
-        const cos2phi = cosPhi * cosPhi;
-        const cos3phi = cos2phi * cosPhi;
-        const cos5phi = cos3phi * cos2phi;
-        const tanPhi = Math.tan(phi);
-        const tan2phi = tanPhi * tanPhi;
-        const tan4phi = tan2phi * tan2phi;
-
-        const I = M + N0;
-        const II = (nu / 2) * sinPhi * cosPhi;
-        const III = (nu / 24) * sinPhi * cos3phi * (5 - tan2phi + 9 * eta2);
-        const IIIA = (nu / 720) * sinPhi * cos5phi * (61 - 58 * tan2phi + tan4phi);
-        const IV = nu * cosPhi;
-        const V = (nu / 6) * cos3phi * (nu / rho - tan2phi);
-        const VI = (nu / 120) * cos5phi * (5 - 18 * tan2phi + tan4phi + 14 * eta2 - 58 * tan2phi * eta2);
-
-        const dLon = lambda - lambda0;
-        const dLon2 = dLon * dLon;
-        const dLon3 = dLon2 * dLon;
-        const dLon4 = dLon2 * dLon2;
-        const dLon5 = dLon4 * dLon;
-        const dLon6 = dLon3 * dLon3;
-
-        const N = I + II * dLon2 + III * dLon4 + IIIA * dLon6;
-        const E = E0 + IV * dLon + V * dLon3 + VI * dLon5;
-
-        const e100k = Math.floor(E / 100000);
-        const n100k = Math.floor(N / 100000);
-        if (e100k < 0 || e100k > 6 || n100k < 0 || n100k > 12) return 'OUTSIDE UK GRID';
-
-        let l1 = (19 - n100k) - ((19 - n100k) % 5) + Math.floor((e100k + 10) / 5);
-        let l2 = (((19 - n100k) * 5) % 25) + (e100k % 5);
-        if (l1 > 7) l1++;
-        if (l2 > 7) l2++;
-
-        const letters = String.fromCharCode(65 + l1, 65 + l2);
-        const eRemainder = Math.floor((E % 100000) / 100);
-        const nRemainder = Math.floor((N % 100000) / 100);
-
-        return `${letters} ${pad3(eRemainder)} ${pad3(nRemainder)}`;
-      }
-
-      function formatLat(lat) {
-        if (!Number.isFinite(lat)) return 'NO GPS FIX';
-        return `${Math.abs(lat).toFixed(5)}° ${lat >= 0 ? 'N' : 'S'}`;
-      }
-
-      function formatLon(lon) {
-        if (!Number.isFinite(lon)) return 'NO GPS FIX';
-        return `${Math.abs(lon).toFixed(5).padStart(9, '0')}° ${lon >= 0 ? 'E' : 'W'}`;
-      }
-
-      function formatAccuracy(acc) {
-        return Number.isFinite(acc) ? `±${Math.round(acc)}m` : '±?m';
-      }
-
-      function updateGpsUI() {
-        const { status, lat, lon, accuracy, lastFixAt } = state.gps;
-        if (status === 'locked' && lat !== null) {
-          const accText = formatAccuracy(accuracy);
-          el.gpsDot.className = 'status-dot dot-emerald';
-          el.btnGpsRetry.className = 'pill-btn pill-btn--emerald';
-          el.gpsStatusText.textContent = `GPS LOCKED (${accText})`;
-          el.latReadout.textContent = formatLat(lat);
-          el.lonReadout.textContent = formatLon(lon);
-          el.gridReadout.textContent = `${latLonToOSGrid(lat, lon)} (${accText})`;
-        } else if (status === 'stale' && lat !== null) {
-          const ageSec = lastFixAt ? Math.max(1, Math.round((Date.now() - lastFixAt) / 1000)) : '?';
-          el.gpsDot.className = 'status-dot dot-amber';
-          el.btnGpsRetry.className = 'pill-btn pill-btn--amber-border';
-          el.gpsStatusText.textContent = `GPS STALE (${ageSec}s AGO)`;
-          el.latReadout.textContent = formatLat(lat);
-          el.lonReadout.textContent = formatLon(lon);
-          el.gridReadout.textContent = `${latLonToOSGrid(lat, lon)} (OLD)`;
-        } else if (status === 'acquiring') {
-          el.gpsDot.className = 'status-dot dot-amber dot-ping';
-          el.btnGpsRetry.className = 'pill-btn pill-btn--amber';
-          el.gpsStatusText.textContent = 'ACQUIRING GPS...';
-        } else {
-          el.gpsDot.className = 'status-dot dot-red';
-          el.btnGpsRetry.className = 'pill-btn pill-btn--red';
-          el.gpsStatusText.textContent = 'GPS UNAVAILABLE';
-          el.latReadout.textContent = 'NO FIX';
-          el.lonReadout.textContent = 'NO FIX';
-          el.gridReadout.textContent = 'CHECK PERMISSIONS';
-        }
-      }
-
-      function startGpsWatcher() {
-        if (!('geolocation' in navigator)) {
-          state.gps.status = 'unavailable';
-          updateGpsUI();
-          return;
-        }
-        if (state.gps.watchId !== null) {
-          navigator.geolocation.clearWatch(state.gps.watchId);
-        }
-        state.gps.status = state.gps.lat !== null ? 'stale' : 'acquiring';
+    } catch (e) { console.warn('Storage load failed', e); }
+    return s;
+  }
+
+  const S = loadState();
+  const rt = {
+    gps: { status: 'acquiring', lat: null, lon: null, acc: null, fixTs: null, rxPerf: null, watchId: null, gridText: null },
+    gpsDeltas: [],
+    wakeLock: null, cooldown: false, soundOk: true,
+    clockBaseDate: Date.now(), clockBasePerf: performance.now(), lastTenth: -1
+  };
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let storageWarned = false;
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(S));
+      storageWarned = false;
+      return true;
+    } catch (e) {
+      if (!storageWarned) { toast('STORAGE FULL — EXPORT CSV NOW', 5000); storageWarned = true; }
+      return false;
+    }
+  }
+
+  // ======================================================================
+  // DOM helpers
+  // ======================================================================
+  const $ = (id) => document.getElementById(id);
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) {
+      if (c == null || c === false) continue;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return e;
+  }
+
+  let toastTimer = null;
+  function toast(msg, ms) {
+    $('toastMsg').textContent = msg;
+    $('toast').classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('on'), ms || 2400);
+  }
+  const vibrate = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+
+  // Two-tap confirm helper for destructive buttons
+  function twoTap(btn, armedText, action) {
+    let armed = false, timer = null, orig = '';
+    function disarm() {
+      clearTimeout(timer);
+      if (armed) { armed = false; btn.textContent = orig; btn.classList.remove('armed'); }
+    }
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      if (!armed) {
+        armed = true; orig = btn.textContent; btn.textContent = armedText; btn.classList.add('armed');
+        timer = setTimeout(disarm, 3500);
+      } else { disarm(); action(); }
+    });
+    return disarm;
+  }
+
+  // ======================================================================
+  // AUDIO (synth thermal printer)
+  // ======================================================================
+  let audioCtx = null;
+  function playPrintSound() {
+    if (!S.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime, dur = 0.34;
+      const osc = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.linearRampToValueAtTime(220, now + 0.14);
+      osc.frequency.linearRampToValueAtTime(185, now + dur);
+      f.type = 'bandpass'; f.frequency.setValueAtTime(1100, now); f.Q.setValueAtTime(2.5, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.09, now + 0.03);
+      g.gain.setValueAtTime(0.075, now + dur - 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur);
+    } catch (e) {}
+  }
+
+  // ======================================================================
+  // CLOCK
+  // ======================================================================
+  const TZ_LABEL = { device: 'DEVICE TIME', uk: 'UK TIME', utc: 'UTC' };
+  const TZ_SHORT = { device: 'DEVICE', uk: 'UK', utc: 'UTC' };
+
+  function paintClock(ms) {
+    const p = parts(ms, S.tz);
+    $('clockMain').textContent = pad2(p.h) + ':' + pad2(p.mi) + ':' + pad2(p.s);
+    $('clockTenths').textContent = '.' + p.t;
+    $('dateReadout').textContent = fmtDate(p);
+  }
+  function clockTick() {
+    const ms = Date.now() + S.offsetMs;
+    const tenth = Math.floor(ms / 100);
+    if (tenth !== rt.lastTenth) { rt.lastTenth = tenth; paintClock(ms); }
+    requestAnimationFrame(clockTick);
+  }
+  const forceClock = () => { rt.lastTenth = -1; };
+
+  function adjustOffset(delta) {
+    if (S.syncLocked) return;
+    S.offsetMs += delta;
+    S.offsetSetAt = Date.now();
+    save();
+    updateOffsetUI();
+    forceClock();
+  }
+
+  function stepLabel(ms) { return ms >= 1000 ? (ms / 1000) + 's' : (ms / 1000).toFixed(1) + 's'; }
+
+  function bindSyncButton(btn, dir) {
+    let holdTimeout = null, repeat = null, start = 0, holding = false;
+    const stop = () => {
+      clearTimeout(holdTimeout); clearInterval(repeat);
+      holdTimeout = repeat = null; holding = false;
+      btn.classList.remove('pressed');
+      $('holdIndicator').style.opacity = 0;
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      if (S.syncLocked) { toast('Sync is LOCKED — tap "Sync locked" to adjust'); vibrate([30, 40, 30]); return; }
+      stop();
+      btn.classList.add('pressed');
+      adjustOffset(dir * S.stepMs);
+      start = performance.now();
+      holdTimeout = setTimeout(() => {
+        holding = true;
+        $('holdIndicator').style.opacity = 1;
+        repeat = setInterval(() => {
+          if (!holding || S.syncLocked) return;
+          const held = performance.now() - start;
+          const mult = held > 3200 ? 10 : held > 1600 ? 5 : 1;
+          $('holdIndicator').textContent = 'HOLDING: ' + (dir > 0 ? '+' : '\u2212') + stepLabel(S.stepMs * mult).toUpperCase() + ' RAPID SYNC';
+          adjustOffset(dir * S.stepMs * mult);
+        }, 95);
+      }, 360);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, stop));
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    // keyboard activation (Enter/Space gives click with detail 0)
+    btn.addEventListener('click', (e) => { if (e.detail === 0) adjustOffset(dir * S.stepMs); });
+  }
+  bindSyncButton($('btnMinus'), -1);
+  bindSyncButton($('btnPlus'), 1);
+
+  $('btnStep').addEventListener('click', () => {
+    S.stepMs = S.stepMs === 1000 ? 100 : 1000; save(); renderControls();
+  });
+  $('btnLock').addEventListener('click', () => {
+    S.syncLocked = !S.syncLocked; save(); renderControls();
+    toast(S.syncLocked ? 'Sync LOCKED — adjust buttons disabled' : 'Sync unlocked');
+  });
+  $('btnZero').addEventListener('click', () => {
+    if (S.syncLocked) { toast('Sync is LOCKED'); return; }
+    S.offsetMs = 0; S.offsetSetAt = Date.now(); save(); updateOffsetUI(); forceClock();
+    toast('Offset zeroed to device clock');
+  });
+
+  function updateOffsetUI() {
+    $('offsetReadout').textContent = formatOffset(S.offsetMs);
+    const el = $('offsetAge');
+    if (S.offsetMs === 0 || !S.offsetSetAt) { el.textContent = S.offsetMs === 0 ? 'Using device clock' : ''; el.className = 'note'; return; }
+    const age = Date.now() - S.offsetSetAt;
+    el.textContent = 'Set ' + fmtAge(age) + ' ago' + (age > 6 * 3600e3 ? ' — re-check against master clock' : '');
+    el.className = 'note' + (age > 6 * 3600e3 ? ' warn-text' : '');
+  }
+
+  // Detect the device clock being stepped (e.g. network time update) while running
+  function clockJumpWatch() {
+    const nowD = Date.now(), nowP = performance.now();
+    const jump = (nowD - rt.clockBaseDate) - (nowP - rt.clockBasePerf);
+    rt.clockBaseDate = nowD; rt.clockBasePerf = nowP;
+    if (Math.abs(jump) > 500) {
+      $('clockBannerText').textContent = 'Device clock changed by ' + (jump / 1000).toFixed(1) + ' s (network time update?). Re-verify sync against the master clock.';
+      $('clockBanner').classList.remove('hidden');
+      vibrate([80, 60, 80]);
+    }
+  }
+  $('clockBannerClose').addEventListener('click', () => $('clockBanner').classList.add('hidden'));
+
+  $('carInput').addEventListener('input', () => { S.car = $('carInput').value; save(); renderHeader(); });
+
+  $('btnTz').addEventListener('click', () => {
+    S.tz = S.tz === 'device' ? 'uk' : S.tz === 'uk' ? 'utc' : 'device';
+    save(); renderControls(); forceClock();
+    toast('Time base: ' + TZ_LABEL[S.tz]);
+  });
+  $('btnTheme').addEventListener('click', () => { S.theme = S.theme === 'night' ? 'day' : 'night'; save(); renderControls(); });
+  $('btnSound').addEventListener('click', () => { S.sound = !S.sound; save(); renderControls(); });
+  $('btnGrid').addEventListener('click', () => {
+    S.gridDigits = S.gridDigits === 4 ? 5 : S.gridDigits === 5 ? 3 : 4; save(); renderControls(); updateGpsUI();
+  });
+  $('btnPaper').addEventListener('click', () => { S.paperMm = S.paperMm === 58 ? 80 : 58; save(); renderControls(); });
+
+  // ======================================================================
+  // GPS
+  // ======================================================================
+  function startGps() {
+    if (!('geolocation' in navigator)) { rt.gps.status = 'unavailable'; updateGpsUI(); return; }
+    if (rt.gps.watchId !== null) navigator.geolocation.clearWatch(rt.gps.watchId);
+    rt.gps.status = rt.gps.lat === null ? 'acquiring' : rt.gps.status;
+    updateGpsUI();
+    rt.gps.watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const g = rt.gps;
+        g.status = 'ok'; g.lat = pos.coords.latitude; g.lon = pos.coords.longitude;
+        g.acc = pos.coords.accuracy; g.fixTs = pos.timestamp; g.rxPerf = performance.now();
+        const gr = osGridRef(g.lat, g.lon, S.gridDigits);
+        g.gridText = gr;
+        rt.gpsDeltas.push(pos.timestamp - Date.now());
+        if (rt.gpsDeltas.length > 9) rt.gpsDeltas.shift();
         updateGpsUI();
+      },
+      (err) => {
+        if (err.code === 1) rt.gps.status = 'denied';
+        else if (rt.gps.lat === null) rt.gps.status = 'unavailable';
+        updateGpsUI();
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+    );
+  }
+  $('btnGps').addEventListener('click', () => { toast('Restarting GPS…'); rt.gps.lat = null; rt.gps.status = 'acquiring'; rt.gpsDeltas = []; startGps(); });
 
-        state.gps.watchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            state.gps.status = 'locked';
-            state.gps.lat = pos.coords.latitude;
-            state.gps.lon = pos.coords.longitude;
-            state.gps.accuracy = pos.coords.accuracy;
-            state.gps.lastFixAt = Date.now();
-            updateGpsUI();
-          },
-          () => {
-            state.gps.status = state.gps.lat !== null ? 'stale' : 'unavailable';
-            updateGpsUI();
-          },
-          {
-            enableHighAccuracy: true,
-            maximumAge: 3000,
-            timeout: 12000
-          }
-        );
+  function gpsAgeMs() { return rt.gps.lat === null ? null : performance.now() - rt.gps.rxPerf; }
+  const GPS_STATE_UI = { LOCKED: 'ok', AGED: 'aged', STALE: 'stale', NONE: 'bad' };
+
+  function updateGpsUI() {
+    const g = rt.gps, pill = $('btnGps');
+    const age = gpsAgeMs(), st = gpsStateFromAge(age);
+    if (g.lat === null) {
+      const denied = g.status === 'denied';
+      pill.dataset.state = g.status === 'acquiring' ? 'wait' : 'bad';
+      $('gpsText').textContent = denied ? 'GPS DENIED — CHECK SETTINGS' : g.status === 'acquiring' ? 'ACQUIRING GPS…' : 'GPS UNAVAILABLE';
+      $('latReadout').textContent = 'NO FIX'; $('lonReadout').textContent = 'NO FIX';
+      $('gridReadout').textContent = denied ? 'PERMISSION' : 'NO FIX';
+      $('fixAgeNote').textContent = 'Fix age: --';
+    } else {
+      pill.dataset.state = GPS_STATE_UI[st];
+      $('gpsText').textContent = (st === 'LOCKED' ? 'GPS' : st) + ' ±' + Math.round(g.acc) + 'm · ' + fmtAge(age);
+      $('latReadout').textContent = fmtLat(g.lat);
+      $('lonReadout').textContent = fmtLon(g.lon);
+      g.gridText = osGridRef(g.lat, g.lon, S.gridDigits);
+      $('gridReadout').textContent = g.gridText || 'OUTSIDE UK GRID';
+      const fa = $('fixAgeNote');
+      fa.textContent = 'Fix age: ' + fmtAge(age) + ' · accuracy ±' + Math.round(g.acc) + ' m' + (st !== 'LOCKED' ? ' — position is old' : '');
+      fa.className = 'note' + (st === 'STALE' ? ' bad-text' : st === 'AGED' ? ' warn-text' : '');
+    }
+    updateGpsDelta();
+  }
+
+  function fmtLat(v) { return Math.abs(v).toFixed(5) + '° ' + (v >= 0 ? 'N' : 'S'); }
+  function fmtLon(v) { return Math.abs(v).toFixed(5).padStart(9, '0') + '° ' + (v >= 0 ? 'E' : 'W'); }
+
+  function updateGpsDelta() {
+    const btn = $('btnSyncGps'), rd = $('gpsDelta'), note = $('gpsDeltaNote');
+    if (isIOS) {
+      rd.textContent = 'N/A on iPhone/iPad'; note.textContent = 'iOS reports device-clock timestamps, so GPS time cannot be checked here.';
+      btn.disabled = true; return;
+    }
+    const med = median(rt.gpsDeltas);
+    if (med === null || rt.gpsDeltas.length < 3) { rd.textContent = '--'; btn.disabled = true; return; }
+    rd.textContent = (med >= 0 ? '+' : '\u2212') + (Math.abs(med) / 1000).toFixed(1) + ' s';
+    const gross = Math.abs(med) >= 1500;
+    note.textContent = gross ? 'Device clock looks wrong. Fine-tune against the official rally time.' : 'Within normal range (±1 s latency). Use the official rally time source for fine sync.';
+    note.className = 'note' + (gross ? ' warn-text' : '');
+    btn.disabled = !gross || S.syncLocked;
+  }
+  twoTap($('btnSyncGps'), 'Tap again to apply', () => {
+    if (S.syncLocked) return;
+    const med = median(rt.gpsDeltas);
+    if (med === null) return;
+    S.offsetMs = Math.round(med / 100) * 100; S.offsetSetAt = Date.now();
+    save(); updateOffsetUI(); forceClock();
+    toast('Offset set from GPS: ' + formatOffset(S.offsetMs));
+  });
+
+  // ======================================================================
+  // WAKE LOCK
+  // ======================================================================
+  function updateWakeUI() {
+    const pill = $('btnWake');
+    if (!('wakeLock' in navigator)) { pill.dataset.state = 'bad'; $('wakeText').textContent = 'WAKE: N/A'; return; }
+    pill.dataset.state = rt.wakeLock ? 'ok' : 'aged';
+    $('wakeText').textContent = rt.wakeLock ? 'WAKE: ON' : 'WAKE: OFF (TAP)';
+  }
+  async function requestWake(silent) {
+    if (!('wakeLock' in navigator)) { updateWakeUI(); return; }
+    try {
+      rt.wakeLock = await navigator.wakeLock.request('screen');
+      rt.wakeLock.addEventListener('release', () => { rt.wakeLock = null; updateWakeUI(); });
+      updateWakeUI();
+      if (!silent) toast('Screen wake lock on');
+    } catch (e) { rt.wakeLock = null; updateWakeUI(); if (!silent) toast('Tap the wake badge to keep the screen awake'); }
+  }
+  $('btnWake').addEventListener('click', () => {
+    if (rt.wakeLock) { rt.wakeLock.release().catch(() => {}); rt.wakeLock = null; updateWakeUI(); toast('Wake lock released'); }
+    else requestWake(false);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      rt.clockBaseDate = Date.now(); rt.clockBasePerf = performance.now(); // avoid false clock-jump after sleep
+      if (!rt.wakeLock) requestWake(true);
+      forceClock(); updateGpsUI();
+    }
+  });
+  // Wake lock needs a user gesture on some browsers: retry on first touch
+  window.addEventListener('pointerdown', function once() {
+    window.removeEventListener('pointerdown', once);
+    if (!rt.wakeLock) requestWake(true);
+  }, { passive: true });
+
+  // ======================================================================
+  // STAMPING A SLIP
+  // ======================================================================
+  function gpsLine(state, gps) {
+    if (!gps) return 'NO GPS FIX';
+    const tag = state === 'LOCKED' ? 'LOCKED' : state;
+    return tag + ' ±' + Math.round(gps.acc) + 'm · ' + fmtAge(gps.ageMs);
+  }
+
+  function doPrint() {
+    if (rt.cooldown) return;
+    rt.cooldown = true;
+    // ---- capture time + GPS FIRST, before any rendering work ----
+    const perfNow = performance.now();
+    const dev = Date.now();
+    const epoch = dev + S.offsetMs;
+    const g = rt.gps;
+    const has = g.lat !== null;
+    const gps = has ? { lat: g.lat, lon: g.lon, acc: g.acc, fixTs: g.fixTs, ageMs: Math.round(perfNow - g.rxPerf) } : null;
+    const state = gpsStateFromAge(gps ? gps.ageMs : null);
+
+    const p = parts(epoch, S.tz);
+    const prev = S.slips.length ? S.slips[S.slips.length - 1] : null;
+    const slip = {
+      id: uid(), number: nextNumber(S.slips), status: 'ok',
+      carNo: ($('carInput').value.trim().toUpperCase() || 'CAR --'),
+      controlTc: S.defaultControl || '', marshal: S.defaultMarshal || '',
+      epochMs: epoch, deviceMs: dev, offsetMs: S.offsetMs, offsetText: formatOffset(S.offsetMs),
+      tz: S.tz, tzLabel: TZ_SHORT[S.tz],
+      date: fmtDate(p), time: fmtTime(p),
+      gps, gpsState: state, gpsText: gpsLine(state, gps),
+      latText: gps ? fmtLat(gps.lat) : 'UNAVAILABLE',
+      lonText: gps ? fmtLon(gps.lon) : 'UNAVAILABLE',
+      gridText: gps ? (osGridRef(gps.lat, gps.lon, S.gridDigits) || 'OUTSIDE UK GRID') : 'NO FIX',
+      gridDigits: S.gridDigits,
+      prevHash: prev ? prev.hash : null, hash: null,
+      appVersion: APP_VERSION, createdAt: dev
+    };
+
+    S.slips.push(slip);
+    S.activeId = slip.id;
+    save();
+    vibrate(state === 'LOCKED' ? 45 : [45, 60, 45, 60, 45]);
+    playPrintSound();
+    if (state !== 'LOCKED') toast(state === 'NONE' ? 'Printed — NO GPS FIX' : 'Printed — GPS fix is ' + state, 3000);
+    renderAll(true);
+
+    const canon = [slip.prevHash || '', slip.number, slip.carNo, slip.epochMs, gps ? gps.lat : '', gps ? gps.lon : '', slip.id].join('|');
+    hashHex(canon).then((hx) => {
+      slip.hash = hx; save();
+      if (S.activeId === slip.id) renderReceipt(slip, false);
+    });
+
+    setTimeout(() => { rt.cooldown = false; }, 450);
+  }
+
+  const printBtn = $('btnPrint');
+  // Fire on pointerdown (no tap-release delay)…
+  printBtn.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    printBtn.classList.add('pressed');
+    doPrint();
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => printBtn.addEventListener(ev, () => printBtn.classList.remove('pressed')));
+  printBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  // …and keep keyboard access (click with detail 0 = Enter/Space)
+  printBtn.addEventListener('click', (e) => { if (e.detail === 0) doPrint(); });
+
+  // ======================================================================
+  // RECEIPT, HISTORY, RENDER
+  // ======================================================================
+  const activeSlip = () => S.slips.find((s) => s.id === S.activeId) || null;
+
+  function renderReceipt(slip, animate) {
+    const empty = !slip;
+    $('emptyReceipt').classList.toggle('hidden', !empty);
+    const r = $('activeReceipt');
+    r.classList.toggle('hidden', empty);
+    r.style.setProperty('--paper-mm', S.paperMm + 'mm');
+    ['btnCopy', 'btnCsv', 'btnPagePrint'].forEach((id) => { $(id).disabled = empty && !(id === 'btnCsv' && S.archive.length); });
+    $('btnVoid').disabled = empty || slip.status === 'void';
+    if (empty) { $('receiptNote').textContent = ''; return; }
+
+    if (animate) { r.classList.remove('feed'); void r.offsetWidth; r.classList.add('feed'); }
+    const isVoid = slip.status === 'void';
+    r.classList.toggle('is-void', isVoid);
+    $('rVoid').classList.toggle('hidden', !isVoid);
+
+    $('rCar').textContent = slip.carNo || 'CAR --';
+    $('rDate').textContent = slip.date + (slip.tzLabel ? ' · ' + slip.tzLabel : '');
+    $('rNum').textContent = '#' + pad3(slip.number);
+    $('rTime').textContent = slip.time;
+    $('rOffset').textContent = 'SYNC OFFSET: ' + slip.offsetText;
+    const gpsEl = $('rGps');
+    gpsEl.textContent = (slip.gpsState && slip.gpsState !== 'LOCKED' ? '* ' : '') + slip.gpsText;
+    gpsEl.className = slip.gpsState && slip.gpsState !== 'LOCKED' ? 'r-gps-warn' : '';
+    $('rLat').textContent = slip.latText;
+    $('rLon').textContent = slip.lonText;
+    $('rGrid').textContent = slip.gridText;
+    if (document.activeElement !== $('rControl')) $('rControl').value = slip.controlTc || '';
+    if (document.activeElement !== $('rMarshal')) $('rMarshal').value = slip.marshal || '';
+    $('rHash').textContent = slip.hash ? shortHash(slip.hash) : '…';
+    $('rPrev').textContent = slip.prevHash ? 'PREV ' + shortHash(slip.prevHash) : (slip.hash ? 'FIRST ON ROLL' : '');
+    $('receiptNote').textContent = slip.epochMs ? 'Raw epoch ' + slip.epochMs : '';
+    $('rControl').disabled = $('rMarshal').disabled = isVoid;
+  }
+
+  $('rControl').addEventListener('input', () => {
+    const s = activeSlip(); if (!s) return;
+    s.controlTc = $('rControl').value.toUpperCase(); S.defaultControl = s.controlTc; save();
+  });
+  $('rMarshal').addEventListener('input', () => {
+    const s = activeSlip(); if (!s) return;
+    s.marshal = $('rMarshal').value.toUpperCase(); S.defaultMarshal = s.marshal; save();
+  });
+
+  function renderHistory() {
+    $('rollCount').textContent = S.slips.length;
+    const list = $('rollHistoryList');
+    list.replaceChildren();
+    if (!S.slips.length) { list.append(h('div', { class: 'note', text: 'No slips printed yet.' })); }
+    for (const slip of [...S.slips].reverse()) {
+      const row = h('button', { type: 'button', class: 'hist' + (slip.id === S.activeId ? ' sel' : '') + (slip.status === 'void' ? ' void' : ''), onclick: () => { S.activeId = slip.id; save(); renderAll(true); toast('Viewing slip #' + pad3(slip.number)); } },
+        h('span', { class: 'row', style: 'flex-wrap:nowrap;min-width:0;gap:8px' },
+          h('span', { class: 'n', text: '#' + pad3(slip.number) }),
+          h('span', { class: 't', text: slip.time }),
+          slip.carNo ? h('span', { class: 'c', text: slip.carNo }) : null,
+          slip.gpsState && slip.gpsState !== 'LOCKED' ? h('span', { class: 'badge', text: slip.gpsState === 'NONE' ? 'NO GPS' : slip.gpsState }) : null,
+          h('span', { class: 'g', text: slip.gridText })),
+        h('span', { class: 'badge', text: slip.status === 'void' ? 'VOID' : '', style: 'color:var(--bad)' }));
+      list.append(row);
+    }
+    $('archiveNote').textContent = S.archive.length ? S.archive.length + ' archived roll(s) stored on this device. CSV export includes them.' : '';
+    $('btnRestore').classList.toggle('hidden', !(S.archive.length && !S.slips.length));
+  }
+
+  function renderHeader() {
+    $('headerCarBadge').textContent = ($('carInput').value.trim().toUpperCase()) || 'NO CAR';
+  }
+
+  function renderControls() {
+    document.documentElement.dataset.theme = S.theme;
+    $('metaTheme').setAttribute('content', S.theme === 'day' ? '#f1f0ea' : '#09090b');
+    $('themeText').textContent = S.theme === 'day' ? 'DAY' : 'NIGHT';
+    $('soundText').textContent = 'SFX: ' + (S.sound ? 'ON' : 'OFF');
+    $('btnSound').dataset.state = S.sound ? 'ok' : '';
+    $('tzText').textContent = 'TIME: ' + TZ_SHORT[S.tz];
+    $('tzLabel').textContent = TZ_LABEL[S.tz];
+    $('btnStep').textContent = 'Step: ' + stepLabel(S.stepMs).replace('s', ' s');
+    $('minusBig').textContent = '\u2212 ' + stepLabel(S.stepMs);
+    $('plusBig').textContent = '+ ' + stepLabel(S.stepMs);
+    const b = $('btnLock');
+    b.classList.toggle('locked-on', S.syncLocked);
+    b.setAttribute('aria-pressed', String(S.syncLocked));
+    $('lockIcon').textContent = S.syncLocked ? '🔒' : '🔓';
+    $('lockLabel').textContent = S.syncLocked ? 'Sync locked' : 'Lock sync';
+    $('btnMinus').classList.toggle('is-locked', S.syncLocked);
+    $('btnPlus').classList.toggle('is-locked', S.syncLocked);
+    $('btnZero').disabled = S.syncLocked;
+    $('btnGrid').textContent = 'Grid: ' + (S.gridDigits * 2) + '-fig';
+    $('btnPaper').textContent = S.paperMm + ' mm';
+    $('pageSizeStyle').textContent = '@page{size:' + S.paperMm + 'mm auto;margin:0}';
+    $('activeReceipt').style.setProperty('--paper-mm', S.paperMm + 'mm');
+    updateGpsDelta();
+  }
+
+  function renderAll(animate) {
+    const n = pad3(nextNumber(S.slips));
+    $('nextBadge').textContent = '#' + n;
+    $('printNum').textContent = n;
+    renderHistory();
+    renderReceipt(activeSlip(), !!animate);
+  }
+
+  // ======================================================================
+  // COPY / CSV / PRINT / VOID / RESET
+  // ======================================================================
+  $('btnCopy').addEventListener('click', async () => {
+    const s = activeSlip(); if (!s) return;
+    const text = [
+      'OFFICIAL TIMING SLIP — ' + (s.carNo || 'CAR --') + (s.status === 'void' ? '  [VOID]' : ''),
+      'SLIP NO:    #' + pad3(s.number),
+      'DATE:       ' + s.date + (s.tzLabel ? ' (' + s.tzLabel + ')' : ''),
+      'TIME:       ' + s.time + ' (offset ' + s.offsetText + ')',
+      'GPS:        ' + s.gpsText,
+      'LAT/LON:    ' + s.latText + ', ' + s.lonText,
+      'OS GRID:    ' + s.gridText,
+      'CONTROL/TC: ' + (s.controlTc || 'N/A'),
+      'MARSHAL:    ' + (s.marshal || 'N/A'),
+      'CHECK:      ' + shortHash(s.hash)
+    ].join('\n');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else throw new Error('no clipboard api');
+      toast('Slip #' + pad3(s.number) + ' copied');
+    } catch (e) {
+      const ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text;
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (er) {}
+      ta.remove(); toast(ok ? 'Slip #' + pad3(s.number) + ' copied' : 'Copy failed');
+    }
+  });
+
+  function buildCsv() {
+    const head = ['Roll', 'Slip_Number', 'Status', 'Car_Number', 'Date', 'Rally_Time', 'Time_Base', 'Epoch_MS', 'Sync_Offset_MS', 'Control_TC', 'Marshal', 'GPS_State', 'GPS_Age_S', 'GPS_Accuracy_M', 'Latitude', 'Longitude', 'OS_Grid_Ref', 'Check_Code', 'Prev_Check_Code', 'App_Version'];
+    const rolls = [{ label: 'CURRENT', slips: S.slips }].concat(S.archive.map((r) => ({ label: 'ARCHIVED ' + new Date(r.archivedAt).toISOString().slice(0, 16).replace('T', ' '), slips: r.slips })));
+    const lines = [head.join(',')];
+    let count = 0;
+    for (const roll of rolls) for (const s of roll.slips) {
+      count++;
+      lines.push([
+        roll.label, pad3(s.number), s.status === 'void' ? 'VOID' : 'OK', s.carNo, s.date, s.time, s.tzLabel || '',
+        s.epochMs == null ? '' : s.epochMs, s.offsetMs == null ? s.offsetText : s.offsetMs, s.controlTc, s.marshal,
+        s.gpsState || '', s.gps ? Math.round(s.gps.ageMs / 1000) : '', s.gps ? Math.round(s.gps.acc) : '',
+        s.gps ? +s.gps.lat.toFixed(6) : '', s.gps ? +s.gps.lon.toFixed(6) : '', s.gridText, shortHash(s.hash), s.prevHash ? shortHash(s.prevHash) : '', s.appVersion
+      ].map(csvCell).join(','));
+    }
+    return { text: '\uFEFF' + lines.join('\r\n') + '\r\n', count };
+  }
+
+  $('btnCsv').addEventListener('click', async () => {
+    const { text, count } = buildCsv();
+    if (!count) return;
+    const name = 'rally_timing_roll_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    try {
+      if (isIOS && navigator.canShare) {
+        const file = new File([blob], name, { type: 'text/csv' });
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Rally timing roll' }); toast('Shared ' + count + ' slip(s)'); return; }
       }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Exported ' + count + ' slip(s) to CSV');
+  });
 
-      setInterval(() => {
-        if (!state.gps.lastFixAt) return;
-        if (state.gps.status === 'locked' && Date.now() - state.gps.lastFixAt > GPS_STALE_MS) {
-          state.gps.status = 'stale';
-          updateGpsUI();
-        } else if (state.gps.status === 'stale') {
-          updateGpsUI();
-        }
-      }, 10000);
+  $('btnPagePrint').addEventListener('click', () => { if (activeSlip()) window.print(); });
 
-      el.btnGpsRetry.addEventListener('click', () => {
-        showToast('Refreshing GPS satellite fix...');
-        startGpsWatcher();
-      });
+  twoTap($('btnVoid'), 'Confirm VOID?', () => {
+    const s = activeSlip(); if (!s || s.status === 'void') return;
+    s.status = 'void'; s.voidedAt = Date.now(); save(); renderAll(false);
+    toast('Slip #' + pad3(s.number) + ' voided (number retained)');
+  });
 
-      // =========================================================================
-      // 7. SCREEN WAKE LOCK API
-      // =========================================================================
-      function updateWakeLockUI(active, supported = true) {
-        if (!supported) {
-          el.wakeDot.className = 'status-dot dot-zinc';
-          el.btnWakeLock.className = 'pill-btn pill-btn--muted';
-          el.wakeStatusText.textContent = 'WAKE LOCK: N/A';
-          return;
-        }
-        if (active) {
-          el.wakeDot.className = 'status-dot dot-emerald';
-          el.btnWakeLock.className = 'pill-btn pill-btn--emerald';
-          el.wakeStatusText.textContent = 'WAKE LOCK: ON';
-        } else {
-          el.wakeDot.className = 'status-dot dot-amber';
-          el.btnWakeLock.className = 'pill-btn pill-btn--amber-border';
-          el.wakeStatusText.textContent = 'WAKE LOCK: OFF (TAP)';
-        }
-      }
+  twoTap($('btnReset'), 'Confirm archive & reset?', () => {
+    if (!S.slips.length) { toast('Roll is already empty'); return; }
+    S.archive.unshift({ archivedAt: Date.now(), slips: S.slips });
+    S.archive = S.archive.slice(0, 20);
+    S.slips = []; S.activeId = null; save(); renderAll(false);
+    toast('Roll archived — next slip #001');
+  });
 
-      async function requestScreenWakeLock(silent = false) {
-        if (!('wakeLock' in navigator)) {
-          updateWakeLockUI(false, false);
-          return;
-        }
-        if (state.wakeLock) return;
-        try {
-          const lock = await navigator.wakeLock.request('screen');
-          state.wakeLock = lock;
-          updateWakeLockUI(true, true);
-          lock.addEventListener('release', () => {
-            if (state.wakeLock === lock) {
-              state.wakeLock = null;
-              updateWakeLockUI(false, true);
-            }
-          });
-          if (!silent) showToast('Screen Wake Lock engaged');
-        } catch (err) {
-          updateWakeLockUI(false, true);
-          if (!silent) showToast('Tap Wake Lock badge to keep screen awake');
-        }
-      }
+  $('btnRestore').addEventListener('click', () => {
+    if (!S.archive.length || S.slips.length) return;
+    const r = S.archive.shift();
+    S.slips = r.slips; S.activeId = S.slips.length ? S.slips[S.slips.length - 1].id : null;
+    save(); renderAll(false); toast('Restored last archived roll');
+  });
 
-      el.btnWakeLock.addEventListener('click', () => {
-        if (state.wakeLock) {
-          state.wakeLock.release()
-            .then(() => showToast('Screen Wake Lock released'))
-            .catch(() => {});
-        } else {
-          requestScreenWakeLock(false);
-        }
-      });
+  // ======================================================================
+  // INIT
+  // ======================================================================
+  window.addEventListener('load', () => {
+    $('carInput').value = S.car;
+    if (!S.activeId && S.slips.length) S.activeId = S.slips[S.slips.length - 1].id;
+    renderHeader(); renderControls(); updateOffsetUI(); renderAll(false);
+    paintClock(Date.now() + S.offsetMs);
+    startGps(); requestWake(true); updateWakeUI();
+    requestAnimationFrame(clockTick);
+    setInterval(() => { updateGpsUI(); updateOffsetUI(); clockJumpWatch(); }, 1000);
 
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          scheduleNextClockTick();
-          if (!state.wakeLock) requestScreenWakeLock(true);
-        } else {
-          clearTimeout(clockTimer);
-        }
-      });
-
-      // =========================================================================
-      // 8. SINGLE-NODE SVG BARCODE, RECEIPT & O(1) ROLL HISTORY
-      // =========================================================================
-      function renderBarcode(seedString) {
-        let h = 2166136261;
-        for (let i = 0; i < seedString.length; i++) {
-          h ^= seedString.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-
-        const totalUnits = 92;
-        let x = 0;
-        let pathD = '';
-        for (let i = 0; i < 46; i++) {
-          h ^= h << 13;
-          h ^= h >>> 17;
-          h ^= h << 5;
-          const u = h >>> 0;
-          const draw = (u & 1) === 1 || (u & 6) === 0;
-          const width = (u & 12) === 8 ? 5 : 3;
-          const gap = 4 - (width === 5 ? 1 : 0);
-          if (x + width > totalUnits * 2) break;
-          if (draw) {
-            pathD += `M${x} 0h${width}v32h-${width}z`;
-          }
-          x += width + gap;
-        }
-        el.rcptBarcodePath.setAttribute('d', pathD);
-      }
-
-      function getSlipByNumber(num) {
-        for (let i = state.slips.length - 1; i >= 0; i--) {
-          if (state.slips[i].number === num) return state.slips[i];
-        }
-        return null;
-      }
-
-      function displaySlipOnReceipt(slip, animate = false) {
-        state.activeSlipNumber = slip.number;
-        el.emptyReceiptState.classList.add('hidden');
-        el.activeReceipt.classList.remove('hidden');
-
-        if (animate) {
-          el.activeReceipt.classList.remove('animate-feed');
-          void el.activeReceipt.offsetWidth;
-          el.activeReceipt.classList.add('animate-feed');
-        }
-
-        const displayCar = slip.carNo || slip.stage || 'CAR --';
-        el.rcptCarHeader.textContent = displayCar;
-        el.rcptDate.textContent = slip.date;
-        el.rcptNumber.textContent = `#${pad3(slip.number)}`;
-        el.rcptTime.textContent = slip.time;
-        el.rcptOffsetNote.textContent = `SYNC OFFSET: ${slip.offset}`;
-        el.rcptGpsStatus.textContent = slip.gpsStatus;
-        el.rcptLat.textContent = slip.latText;
-        el.rcptLon.textContent = slip.lonText;
-        el.rcptGrid.textContent = slip.gridText;
-
-        el.rcptControlInput.value = slip.controlTc || '';
-        el.rcptMarshalInput.value = slip.marshal || '';
-
-        const cleanPrefix = displayCar.replace(/[^A-Z0-9]/gi, '').slice(0, 8).toUpperCase() || 'CAR';
-        const cleanSerial = `${cleanPrefix}-${pad3(slip.number)}-${slip.time.replace(/[^0-9]/g, '')}`;
-        el.rcptSerial.textContent = cleanSerial;
-        renderBarcode(cleanSerial);
-
-        el.btnCopyLatest.disabled = false;
-        el.btnExportCsv.disabled = false;
-      }
-
-      el.rcptControlInput.addEventListener('input', () => {
-        if (state.activeSlipNumber === null) return;
-        const slip = getSlipByNumber(state.activeSlipNumber);
-        if (!slip) return;
-        slip.controlTc = el.rcptControlInput.value.toUpperCase();
-        state.defaultControl = slip.controlTc;
-        safeStorageSet(STORAGE_KEYS.CONTROL, state.defaultControl);
-        saveSlipsToStorage(false);
-      });
-
-      el.rcptMarshalInput.addEventListener('input', () => {
-        if (state.activeSlipNumber === null) return;
-        const slip = getSlipByNumber(state.activeSlipNumber);
-        if (!slip) return;
-        slip.marshal = el.rcptMarshalInput.value.toUpperCase();
-        state.defaultMarshal = slip.marshal;
-        safeStorageSet(STORAGE_KEYS.MARSHAL, state.defaultMarshal);
-        saveSlipsToStorage(false);
-      });
-
-      function createHistoryItemNode(slip, isSelected) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.slipNumber = String(slip.number);
-        btn.className = isSelected ? 'history-item is-selected' : 'history-item';
-
-        const left = document.createElement('div');
-        left.className = 'history-item-left';
-
-        const numSpan = document.createElement('span');
-        numSpan.className = 'history-num';
-        numSpan.textContent = `#${pad3(slip.number)}`;
-        left.appendChild(numSpan);
-
-        const timeSpan = document.createElement('span');
-        timeSpan.className = 'history-time';
-        timeSpan.textContent = slip.time;
-        left.appendChild(timeSpan);
-
-        const displayCar = slip.carNo || slip.stage || '';
-        if (displayCar) {
-          const carSpan = document.createElement('span');
-          carSpan.className = 'history-car';
-          carSpan.textContent = displayCar;
-          left.appendChild(carSpan);
-        }
-
-        const gridSpan = document.createElement('span');
-        gridSpan.className = 'history-grid';
-        gridSpan.textContent = slip.gridText || '';
-        left.appendChild(gridSpan);
-
-        const viewSpan = document.createElement('span');
-        viewSpan.className = 'history-view';
-        viewSpan.textContent = 'VIEW';
-
-        btn.appendChild(left);
-        btn.appendChild(viewSpan);
-        return btn;
-      }
-
-      function updateSelectedHistoryRow(newNumber) {
-        const prev = el.rollHistoryList.querySelector('.history-item.is-selected');
-        if (prev) prev.classList.remove('is-selected');
-        const next = el.rollHistoryList.querySelector(`.history-item[data-slip-number="${newNumber}"]`);
-        if (next) next.classList.add('is-selected');
-      }
-
-      function renderFullRollHistory() {
-        el.rollCount.textContent = String(state.slips.length);
-        updateNextSlipBadges();
-
-        if (state.slips.length === 0) {
-          state.activeSlipNumber = null;
-          el.rollHistoryList.innerHTML = '<div class="history-empty">No slips printed yet.</div>';
-          el.activeReceipt.classList.add('hidden');
-          el.emptyReceiptState.classList.remove('hidden');
-          el.btnCopyLatest.disabled = true;
-          el.btnExportCsv.disabled = true;
-          return;
-        }
-
-        const frag = document.createDocumentFragment();
-        for (let i = state.slips.length - 1; i >= 0; i--) {
-          const slip = state.slips[i];
-          frag.appendChild(createHistoryItemNode(slip, slip.number === state.activeSlipNumber));
-        }
-        el.rollHistoryList.innerHTML = '';
-        el.rollHistoryList.appendChild(frag);
-      }
-
-      el.rollHistoryList.addEventListener('click', (e) => {
-        const btn = e.target.closest('.history-item');
-        if (!btn) return;
-        const num = Number(btn.dataset.slipNumber);
-        const slip = getSlipByNumber(num);
-        if (!slip) return;
-        displaySlipOnReceipt(slip, true);
-        updateSelectedHistoryRow(num);
-        showToast(`Viewing Slip #${pad3(num)}`);
-      });
-
-      // STICKY PRINT BUTTON ACTION
-      el.btnPrint.addEventListener('click', () => {
-        if (state.isPrintingCooldown) return;
-
-        if (!state.wakeLock && 'wakeLock' in navigator) {
-          requestScreenWakeLock(true);
-        }
-
-        state.isPrintingCooldown = true;
-        el.btnPrint.disabled = true;
-        el.btnPrint.classList.add('printing-active');
-
-        const now = new Date(getAdjustedTimestamp());
-        const slipNumber = getNextSlipNumber();
-        const hasGps = state.gps.lat !== null && state.gps.lon !== null;
-        const enteredCar = el.carInput.value.trim().toUpperCase() || 'CAR --';
-
-        let gpsStatusText = 'NO GPS FIX';
-        if (hasGps) {
-          const accText = formatAccuracy(state.gps.accuracy);
-          gpsStatusText = state.gps.status === 'stale' ? `LAST FIX (${accText})` : `LOCKED (${accText})`;
-        }
-
-        const slip = {
-          number: slipNumber,
-          carNo: enteredCar,
-          controlTc: state.defaultControl || '',
-          date: formatRallyDate(now),
-          time: `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}.${Math.floor(now.getMilliseconds() / 100)}`,
-          offset: formatOffset(state.offsetMs),
-          gpsStatus: gpsStatusText,
-          latText: hasGps ? formatLat(state.gps.lat) : 'UNAVAILABLE',
-          lonText: hasGps ? formatLon(state.gps.lon) : 'UNAVAILABLE',
-          gridText: hasGps ? latLonToOSGrid(state.gps.lat, state.gps.lon) : 'NO FIX',
-          rawLat: hasGps ? state.gps.lat.toFixed(6) : '',
-          rawLon: hasGps ? state.gps.lon.toFixed(6) : '',
-          marshal: state.defaultMarshal || ''
-        };
-
-        const wasEmpty = state.slips.length === 0;
-        state.slips.push(slip);
-        saveSlipsToStorage(true);
-        playThermalPrintSound();
-        displaySlipOnReceipt(slip, true);
-
-        el.rollCount.textContent = String(state.slips.length);
-        updateNextSlipBadges();
-
-        if (wasEmpty) {
-          el.rollHistoryList.innerHTML = '';
-        } else {
-          const prev = el.rollHistoryList.querySelector('.history-item.is-selected');
-          if (prev) prev.classList.remove('is-selected');
-        }
-        el.rollHistoryList.prepend(createHistoryItemNode(slip, true));
-        el.rollHistoryList.scrollTop = 0;
-
-        setTimeout(() => {
-          state.isPrintingCooldown = false;
-          el.btnPrint.disabled = false;
-          el.btnPrint.classList.remove('printing-active');
-        }, 450);
-      });
-
-      // =========================================================================
-      // 9. CLIPBOARD COPY, BLOB CSV EXPORT & TWO-STEP ROLL RESET
-      // =========================================================================
-      function fallbackCopyText(text) {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = text;
-        tempArea.setAttribute('readonly', '');
-        tempArea.style.position = 'fixed';
-        tempArea.style.opacity = '0';
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        let ok = false;
-        try {
-          ok = document.execCommand('copy');
-        } catch (e) {
-          ok = false;
-        }
-        document.body.removeChild(tempArea);
-        return ok;
-      }
-
-      el.btnCopyLatest.addEventListener('click', async () => {
-        if (state.slips.length === 0) return;
-        const targetSlip = getSlipByNumber(state.activeSlipNumber) || state.slips[state.slips.length - 1];
-        const displayCar = targetSlip.carNo || targetSlip.stage || 'CAR --';
-
-        const formattedText = [
-          `OFFICIAL TIMING SLIP — ${displayCar}`,
-          `SLIP NO:    #${pad3(targetSlip.number)}`,
-          `DATE:       ${targetSlip.date}`,
-          `TIME:       ${targetSlip.time} (Offset ${targetSlip.offset})`,
-          `GPS:        ${targetSlip.gpsStatus}`,
-          `LAT/LON:    ${targetSlip.latText}, ${targetSlip.lonText}`,
-          `OS GRID:    ${targetSlip.gridText}`,
-          `CONTROL/TC: ${targetSlip.controlTc || 'N/A'}`,
-          `MARSHAL:    ${targetSlip.marshal || 'N/A'}`
-        ].join('\n');
-
-        let copied = false;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(formattedText);
-            copied = true;
-          } catch (e) {
-            copied = fallbackCopyText(formattedText);
-          }
-        } else {
-          copied = fallbackCopyText(formattedText);
-        }
-
-        showToast(copied ? `Slip #${pad3(targetSlip.number)} copied to clipboard` : 'Unable to copy slip text');
-      });
-
-      function escapeCsvCell(value, neutralizeFormula = true) {
-        let str = String(value ?? '');
-        if (neutralizeFormula && /^[=+\-@\t\r]/.test(str)) {
-          str = `'${str}`;
-        }
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-
-      el.btnExportCsv.addEventListener('click', () => {
-        if (state.slips.length === 0) return;
-        const headers = ['Slip_Number', 'Car_Number', 'Date', 'Rally_Time', 'Sync_Offset', 'Control_TC', 'Marshal', 'GPS_Status', 'Latitude', 'Longitude', 'OS_Grid_Ref'];
-        const rows = state.slips.map((s) => [
-          pad3(s.number),
-          escapeCsvCell(s.carNo || s.stage || ''),
-          escapeCsvCell(s.date, false),
-          s.time,
-          escapeCsvCell(s.offset, false),
-          escapeCsvCell(s.controlTc || ''),
-          escapeCsvCell(s.marshal || ''),
-          escapeCsvCell(s.gpsStatus, false),
-          s.rawLat || 'N/A',
-          s.rawLon || 'N/A',
-          escapeCsvCell(s.gridText, false)
-        ].join(','));
-
-        const csvString = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `rally_timing_roll_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`Exported ${state.slips.length} slip(s) to CSV`);
-      });
-
-      let resetConfirmArmed = false;
-      let resetConfirmTimer = null;
-      function disarmResetButton() {
-        clearTimeout(resetConfirmTimer);
-        resetConfirmArmed = false;
-        el.btnResetRoll.textContent = 'Reset Roll (#001)';
-        el.btnResetRoll.classList.remove('mini-btn--confirm');
-      }
-
-      el.btnResetRoll.addEventListener('click', () => {
-        if (state.slips.length === 0) {
-          showToast('Roll is already at #001');
-          return;
-        }
-        if (!resetConfirmArmed) {
-          resetConfirmArmed = true;
-          el.btnResetRoll.textContent = 'Confirm Clear Roll?';
-          el.btnResetRoll.classList.add('mini-btn--confirm');
-          resetConfirmTimer = setTimeout(disarmResetButton, 3500);
-        } else {
-          disarmResetButton();
-          state.slips = [];
-          saveSlipsToStorage(true);
-          renderFullRollHistory();
-          showToast('Receipt roll cleared — next slip #001');
-        }
-      });
-
-      // =========================================================================
-      // 10. INITIALISE
-      // =========================================================================
-      function init() {
-        updateHeaderCarBadge();
-        updateSyncLockUI();
-        el.offsetReadout.textContent = formatOffset(state.offsetMs);
-        if (state.slips.length > 0) {
-          const latest = state.slips[state.slips.length - 1];
-          displaySlipOnReceipt(latest, false);
-        }
-        renderFullRollHistory();
-        startGpsWatcher();
-        requestScreenWakeLock(true);
-        scheduleNextClockTick();
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-    })();
-  </script>
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    if (/[?&]selftest\b/.test(location.search)) {
+      const r = runTests(), bad = r.filter((x) => !x.ok);
+      toast(bad.length ? 'SELFTEST FAIL: ' + bad.map((x) => x.name).join('; ') : 'SELFTEST OK (' + r.length + ' checks)', 6000);
+      console.table(r);
+    }
+  });
+})();
+</script>
 </body>
 </html>
